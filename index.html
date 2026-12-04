@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>deburr: take the burrs off your config</title>
-<meta name="description" content="deburr is a planned offline linter for user dotfiles (atuin, helix, starship, alacritty, git, ssh). It reports exact spanned diagnostics and is version-aware about the tool installed on your machine. Pre-release.">
+<meta name="description" content="deburr is a planned offline linter for user dotfiles (helix, starship, atuin, tuicr and more). It reports exact spanned diagnostics and is version-aware about the tool installed on your machine. Pre-release.">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://deburr-dev.github.io/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="deburr">
 <meta property="og:title" content="deburr: take the burrs off your config">
-<meta property="og:description" content="deburr is a planned offline linter for user dotfiles (atuin, helix, starship, alacritty, git, ssh). It reports exact spanned diagnostics and is version-aware about the tool installed on your machine. Pre-release.">
+<meta property="og:description" content="deburr is a planned offline linter for user dotfiles (helix, starship, atuin, tuicr and more). It reports exact spanned diagnostics and is version-aware about the tool installed on your machine. Pre-release.">
 <meta property="og:url" content="https://deburr-dev.github.io/">
 <meta property="og:image" content="https://deburr-dev.github.io/assets/og.png">
 <meta property="og:image:alt" content="deburr: take the burrs off your config. A mock-up diagnostic with the mistyped key underlined.">
@@ -32,7 +32,7 @@
 <section class="hero">
 <p class="eyebrow">A linter for dotfiles · Rust · Lean-first</p>
 <h1>Take the burrs off <span class="u">your config</span>.</h1>
-<p class="lede"><strong>deburr</strong> will check the config files in your home directory (Helix, Starship, Alacritty, atuin, git, ssh and more) against the <strong>version of each tool you actually run</strong>, and point at the exact bytes that are wrong. Offline. One static binary. Linux x86_64.</p>
+<p class="lede"><strong>deburr</strong> will check the config files in your home directory (Helix, Starship, atuin, tuicr and more) against the <strong>version of each tool you actually run</strong>, and point at the exact bytes that are wrong. Offline. One static binary. Linux x86_64.</p>
 <div class="status" role="note"><span class="badge now">Pre-release · M0</span>
 <p><strong>Nothing to install yet.</strong> The design is written and the first spike is under way; there is no released program. Everything on this site describes the plan, and says so where it matters. The one example below is a mock-up.</p></div>
 <div class="cta"><a class="btn primary" href="design.html">Read the design</a><a class="btn" href="roadmap.html">See the roadmap</a><a class="btn" href="https://github.com/deburr-dev/deburr">Source on GitHub</a></div>
@@ -63,28 +63,23 @@
 <caption>What tools do with a key they do not know. Examples are our current understanding; verifying each one is part of M0.</caption>
 <thead><tr><th scope="col">The tool…</th><th scope="col">Example</th><th scope="col">You experience</th></tr></thead>
 <tbody>
-<tr><th scope="row">ignores it silently</th><td>git, atuin</td><td>The setting never takes effect. You find out weeks later, or never.</td></tr>
-<tr><th scope="row">warns somewhere you do not look</th><td>Alacritty (log), Starship (stderr at prompt time)</td><td>A warning scrolls past once, in another terminal.</td></tr>
-<tr><th scope="row">rejects the whole file</th><td>Helix, ssh</td><td>Defaults, or no start at all, an hour after the edit and on another machine.</td></tr>
+<tr><th scope="row">ignores it silently</th><td>atuin</td><td>The setting never takes effect. You find out weeks later, or never.</td></tr>
+<tr><th scope="row">warns somewhere you do not look</th><td>Starship (stderr at prompt time)</td><td>A warning scrolls past once, in another terminal.</td></tr>
+<tr><th scope="row">rejects the whole file</th><td>Helix</td><td>Defaults, or no start at all, an hour after the edit and on another machine.</td></tr>
 </tbody></table></div>
 <p>The second axis is time. Keys are added, renamed and removed between tool versions, and a dotfiles repository gets applied to machines running different versions. So "valid" is a function of the file, the tool <em>and the tool's version</em>, not of the file alone.</p>
 </section>
 
 <section>
-<h2 id="difference">How it differs from schema-based tools<a class="anchor" href="#difference" aria-label="Link to this section">#</a></h2>
-<p>Editors already have good validation for TOML, YAML and JSON when a JSON Schema exists: taplo, tombi, yaml-language-server and similar. deburr is not a replacement for them; it covers the cases they were not built for.</p>
-<div class="table-scroll"><table>
-<caption>Schema-driven validators versus deburr (planned). Our reading of the landscape as of December 2026; check each tool before relying on a row.</caption>
-<thead><tr><th scope="col"></th><th scope="col">Schema-driven validators</th><th scope="col">deburr (planned)</th></tr></thead>
-<tbody>
-<tr><th scope="row">Knows</th><td>A JSON Schema for a file</td><td>The tool, and which version of it you have</td></tr>
-<tr><th scope="row">Versions</th><td>One schema, whichever version it describes</td><td>Per-key <code>since</code>, <code>removed</code>, <code>deprecated</code>; the installed version is given, declared or probed, and the verdict says which</td></tr>
-<tr><th scope="row">Formats</th><td>TOML, YAML, JSON where a schema exists</td><td>The same, plus <code>gitconfig</code> and <code>ssh_config</code>; KDL later</td></tr>
-<tr><th scope="row">Unknown keys</th><td>As permissive or strict as the schema says</td><td>Closed-world for a known tool; free-form sections are declared; a file no pack matches is skipped silently</td></tr>
-<tr><th scope="row">Network</th><td>Some fetch schemas by URL</td><td><code>check</code> has no network access by construction</td></tr>
-<tr><th scope="row">Out of date</th><td>Not applicable</td><td>An unverified tool version can lower a finding's severity, never raise it</td></tr>
-</tbody></table></div>
-<p>JSON Schema is still useful to us: it is an <em>import</em> format for building definitions in CI, not the engine's model.</p>
+<h2 id="difference">What it sets out to do differently<a class="anchor" href="#difference" aria-label="Link to this section">#</a></h2>
+<p>These are goals for the design, not claims about other tools or about software that exists yet.</p>
+<div class="grid">
+<div class="card"><h3 id="knows-the-tool-and-its-version">Knows the tool and its version<a class="anchor" href="#knows-the-tool-and-its-version" aria-label="Link to this section">#</a></h3><p>Every key carries the versions it exists in, and the verdict says which tool version it was judged against and where that version came from.</p></div>
+<div class="card"><h3 id="closed-world-for-known-tools">Closed-world for known tools<a class="anchor" href="#closed-world-for-known-tools" aria-label="Link to this section">#</a></h3><p>An unknown key in a known tool's file is a finding. Free-form sections are declared, and a file no pack matches is skipped silently.</p></div>
+<div class="card"><h3 id="offline-by-construction">Offline by construction<a class="anchor" href="#offline-by-construction" aria-label="Link to this section">#</a></h3><p><code>check</code> has no network access. Definitions are embedded in the binary.</p></div>
+<div class="card"><h3 id="honest-about-stale-data">Honest about stale data<a class="anchor" href="#honest-about-stale-data" aria-label="Link to this section">#</a></h3><p>A tool version the pack was not verified against can lower a finding's severity, never raise it.</p></div>
+</div>
+<p>Schema languages such as JSON Schema are an <em>import</em> format for building definitions in CI, not the engine's model.</p>
 </section>
 
 <section>
@@ -121,9 +116,9 @@
 <thead><tr><th scope="col">Milestone</th><th scope="col">Goal</th><th scope="col">State</th></tr></thead>
 <tbody>
 <tr><th scope="row">M0</th><td>Settle the design questions that code can settle</td><td><span class="badge now">in progress</span></td></tr>
-<tr><th scope="row">0.1.0</th><td>TOML, five tools, exact spans</td><td><span class="badge">planned</span></td></tr>
+<tr><th scope="row">0.1.0</th><td>TOML, four tools, exact spans</td><td><span class="badge">planned</span></td></tr>
 <tr><th scope="row">0.2.0</th><td>Version-aware verdicts</td><td><span class="badge">planned</span></td></tr>
-<tr><th scope="row">0.3.0</th><td>gitconfig, ssh_config, JSON, YAML; SARIF, pre-commit</td><td><span class="badge">planned</span></td></tr>
+<tr><th scope="row">0.3.0</th><td>YAML, RON and argument-file formats; SARIF, pre-commit</td><td><span class="badge">planned</span></td></tr>
 <tr><th scope="row">0.4.0</th><td>Local extra packs, pinned or approved</td><td><span class="badge">planned</span></td></tr>
 <tr><th scope="row">0.5.0</th><td>Language server, <code>--fix</code></td><td><span class="badge">planned</span></td></tr>
 </tbody></table></div>

@@ -73,6 +73,7 @@
 <li><strong>Embedded in the binary.</strong> It works offline on day one, and a pack changes only with a release of deburr. There is <strong>no pack registry before 1.0</strong> and no signing infrastructure to run.</li>
 <li><strong>Freshness happens in CI, not on your machine.</strong> Upstream schemas, tool source and docs are consumed by importers and a source-diff watcher, which open reviewed pull requests. An oracle job checks packs against real tool binaries.</li>
 <li><strong>Evidence tiers</strong> are shown per tool: <em>derived</em> from an upstream schema, <em>oracle</em>-checked against the real binary, or <em>reviewed</em> by a person.</li>
+<li><strong>First-party packs are the author's own tools.</strong> Helix, Starship, atuin and tuicr first, then yazi, lazygit, gh-dash, gitui and bat. Anything else is a community pack, which you can load under the trust rule below.</li>
 <li><strong>Partial coverage beats wrong coverage.</strong> Free-form areas are declared free and never checked.</li>
 </ul>
 </section>
