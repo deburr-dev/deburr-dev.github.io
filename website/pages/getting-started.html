@@ -24,7 +24,7 @@ deburr explain DBR-K001
 <span class="d-mut"># judge against a specific tool version instead of probing the installed one</span>
 deburr check --tool-version helix=25.07 ~/.config/helix
 
-<span class="d-mut"># never run a tool to read its version (use this in CI)</span>
+<span class="d-mut"># never run a tool to read its version (this is also the default under CI=true)</span>
 deburr check --no-probe ~/.config
 
 <span class="d-mut"># machine-readable output with byte spans</span>
@@ -37,7 +37,7 @@ deburr packs list</code></pre></div>
 
 <section>
 <h2 id="first-tools">What 0.1.0 is planned to cover</h2>
-<p>TOML only, for five tools that are commonly hand-edited and differ in how they react to a mistake: Helix, Alacritty, Starship, atuin and jj. git and ssh arrive with 0.3.0, when the gitconfig and ssh_config parsers do. See the <a href="roadmap.html">roadmap</a>.</p>
+<p>TOML only, for four tools that are commonly hand-edited and differ in how they react to a mistake: Helix, Starship, atuin and tuicr. yazi follows in 0.2.0; lazygit, gh-dash, gitui and bat arrive with 0.3.0, when the YAML, RON and argument-file parsers do. First-party packs are the author's own tools, so other tools start as community packs. See the <a href="roadmap.html">roadmap</a>.</p>
 </section>
 
 <section>
@@ -45,10 +45,10 @@ deburr packs list</code></pre></div>
 <ol>
 <li>Given on the command line: <code>--tool-version helix=25.07</code>.</li>
 <li>Declared in a <code>deburr.toml</code> next to your dotfiles.</li>
-<li>Probed: the tool's own version command, only by a name its pack declares, with a timeout and an output cap. Switch off with <code>--no-probe</code>.</li>
+<li>Probed: the tool's own version command, only by a name its pack declares, with a timeout and an output cap. On by default interactively; off in CI and with <code>--no-probe</code>.</li>
 <li>Unknown: checked as the newest version the pack verified, and the output says the version was assumed.</li>
 </ol>
-<p>Whichever is used is printed with the finding. Whether probing is on by default is still an open decision.</p>
+<p>Whichever is used is printed with the finding. Probing is on by default for interactive use, and off under <code>CI=true</code>, with <code>--no-probe</code>, and with <code>--locked</code>.</p>
 </section>
 
 <section>

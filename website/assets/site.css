@@ -110,3 +110,4 @@ tbody th{font-weight:650}
 @media (max-width:480px){.wrap{width:calc(100% - 32px)}.hero{padding-top:40px}.page-head{padding-top:32px}.status{flex-direction:column;gap:8px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.site-nav,.theme,.skip{display:none!important}.logo-dark{display:none!important}.logo-light{display:inline!important}}
+.table-scroll table.wide{min-width:42rem}
