@@ -1,0 +1,46 @@
+title: Roadmap
+description: The deburr roadmap by milestone, with owner decisions that fix the scope: Linux x86_64 only, user-level dotfiles only, packs embedded, no pack registry before 1.0.
+
+<section class="page-head">
+<p class="eyebrow">Roadmap</p>
+<h1>Roadmap</h1>
+<p class="lede">Milestones are release versions, in order, with no dates. Nothing past M0 has started. This is a plan, and it will change as M0 answers its questions.</p>
+<div class="status" role="note"><span class="badge now">Pre-release · M0</span><p>Current work: the design spike. No release exists.</p></div>
+</section>
+
+<section>
+<h2 id="decisions">Decisions that fix the scope</h2>
+<ul>
+<li><strong>Linux x86_64 only.</strong> No macOS, no Windows, no other architectures planned.</li>
+<li><strong>User-level dotfiles only.</strong> Tools like Helix, Starship, Alacritty, atuin, git and ssh. Project-level tools (ruff, zola, mise and so on) are out.</li>
+<li><strong>No pack registry before 1.0.</strong> Packs are embedded in the binary and change with releases. Extra local packs are trusted by a pinned sha256 or explicit user approval.</li>
+<li><strong>Lean first.</strong> Each kernel claim is proved in Lean 4 before the Rust that implements it.</li>
+</ul>
+</section>
+
+<section>
+<h2 id="milestones">Milestones</h2>
+<div class="table-scroll"><table>
+<thead><tr><th scope="col">Milestone</th><th scope="col">Goal and contents</th><th scope="col">Not in it</th><th scope="col">State</th></tr></thead>
+<tbody>
+<tr><th scope="row" id="m0">M0</th><td>Settle the questions code can settle: does one tree shape serve every format, are YAML parser positions precise enough, can the pack form express the old packs, do the kernel functions translate for proving, what does each first tool do with an unknown key. Output: a spike, draft RFCs, decision records.</td><td>A release</td><td><span class="badge now">in progress</span></td></tr>
+<tr><th scope="row" id="v0-1">0.1.0</th><td>A useful TOML linter for five tools (Helix, Alacritty, Starship, atuin, jj) with exact byte spans. Text and JSON output, embedded packs, <code>check</code>, <code>explain</code>, <code>packs list</code>. First Lean claims proved.</td><td>Version ranges beyond one verified range; language server</td><td><span class="badge">planned</span></td></tr>
+<tr><th scope="row" id="v0-2">0.2.0</th><td>Version-aware verdicts: per-key <code>since</code> and <code>removed</code>, version resolution (flag, <code>deburr.toml</code>, probe, unknown), the JSON Schema importer, an upstream watcher that opens pull requests only when a config surface changed.</td><td>New formats</td><td><span class="badge">planned</span></td></tr>
+<tr><th scope="row" id="v0-3">0.3.0</th><td>The formats dotfiles really use: JSON and JSONC, YAML, gitconfig, ssh_config. Packs for git and ssh. Layouts for live files, a home directory, chezmoi and stow. Inline suppressions with reasons. SARIF and GitHub annotations, a pre-commit hook.</td><td>KDL</td><td><span class="badge">planned</span></td></tr>
+<tr><th scope="row" id="v0-4">0.4.0</th><td>Local extra packs: a compiled pack format, loading packs from disk, trust by pinned sha256 or explicit approval, a locked mode for CI.</td><td>A registry, signing keys, any network fetch of packs</td><td><span class="badge">planned</span></td></tr>
+<tr><th scope="row" id="v0-5">0.5.0</th><td>In the editor: <code>deburr lsp</code> with diagnostics, hover, completion and quick fixes; <code>--fix</code> for safe fixes, <code>--fix --unsafe</code> for the rest. Setup pages for Helix, Neovim and Zed.</td><td></td><td><span class="badge">planned</span></td></tr>
+<tr><th scope="row" id="v0-6">0.6.0</th><td>Trust in the tables: oracle checks against real tool binaries, a corpus of public dotfiles pinned by commit, a generated status page of verified versions per tool.</td><td></td><td><span class="badge">planned</span></td></tr>
+<tr><th scope="row" id="v0-7">0.7 to 0.9</th><td>Breadth and hardening: KDL, semantic rules, more packs, fuzzing of every parser, performance and size budgets, mutation testing.</td><td></td><td><span class="badge">planned</span></td></tr>
+<tr><th scope="row" id="v1-0">1.0.0</th><td>Frozen contracts: CLI and exit statuses, the diagnostics JSON format, pack format 1.</td><td></td><td><span class="badge">planned</span></td></tr>
+</tbody></table></div>
+<p>Budgets such as "a 200-file <code>~/.config</code> in under 100 ms warm" and "static binary under 10 MB" are targets to confirm by measurement, not claims.</p>
+</section>
+
+<section>
+<h2 id="open">Still open</h2>
+<ul>
+<li>Whether probing a tool's <code>--version</code> is on by default for interactive use (the current recommendation: on interactively, off in CI).</li>
+<li>How many packs are first-party, and what a pack nobody refreshes looks like (the recommendation: it is shown as stalled and its verdict weakens, with no nagging issues).</li>
+<li>How RFCs are accepted: owner-only for contracts and trust, standing acceptance for pack data.</li>
+</ul>
+</section>

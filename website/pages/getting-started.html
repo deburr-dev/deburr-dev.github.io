@@ -1,0 +1,60 @@
+title: Getting started
+description: deburr has no release yet. This page shows the planned first commands and how to follow progress.
+
+<section class="page-head">
+<p class="eyebrow">Getting started</p>
+<h1>Getting started</h1>
+<p class="lede">There is nothing to install yet, so there is nothing to get started with. This page is a placeholder that shows where 0.1.0 is aiming, so you can judge whether the design fits your files.</p>
+<div class="status" role="note"><span class="badge now">Pre-release · M0</span><p>Commands below are <strong>planned</strong> and subject to the CLI RFC. Do not copy them into scripts.</p></div>
+</section>
+
+<section>
+<h2 id="install">Install</h2>
+<p><span class="badge">not released</span> Planned for 0.1.0: a static binary for Linux x86_64 on GitHub Releases, with a checksum, and a crate for <code>cargo install</code>. No installer script, no package-manager packages, no macOS or Windows builds.</p>
+</section>
+
+<section>
+<h2 id="first-run">The first run (planned)</h2>
+<div class="panel"><pre tabindex="0"><code><span class="d-mut"># check everything deburr has a pack for under ~/.config</span>
+deburr check ~/.config
+
+<span class="d-mut"># explain a code from the output</span>
+deburr explain DBR-K001
+
+<span class="d-mut"># judge against a specific tool version instead of probing the installed one</span>
+deburr check --tool-version helix=25.07 ~/.config/helix
+
+<span class="d-mut"># never run a tool to read its version (use this in CI)</span>
+deburr check --no-probe ~/.config
+
+<span class="d-mut"># machine-readable output with byte spans</span>
+deburr check --format json ~/.config
+
+<span class="d-mut"># list the packs built into this binary</span>
+deburr packs list</code></pre></div>
+<p>Files that no pack matches are skipped silently. Exit status is planned as 0 when nothing at or above the fail level was found, 1 when something was, and 2 only when the run could not complete.</p>
+</section>
+
+<section>
+<h2 id="first-tools">What 0.1.0 is planned to cover</h2>
+<p>TOML only, for five tools that are commonly hand-edited and differ in how they react to a mistake: Helix, Alacritty, Starship, atuin and jj. git and ssh arrive with 0.3.0, when the gitconfig and ssh_config parsers do. See the <a href="roadmap.html">roadmap</a>.</p>
+</section>
+
+<section>
+<h2 id="version-sources">How the tool version is chosen (planned)</h2>
+<ol>
+<li>Given on the command line: <code>--tool-version helix=25.07</code>.</li>
+<li>Declared in a <code>deburr.toml</code> next to your dotfiles.</li>
+<li>Probed: the tool's own version command, only by a name its pack declares, with a timeout and an output cap. Switch off with <code>--no-probe</code>.</li>
+<li>Unknown: checked as the newest version the pack verified, and the output says the version was assumed.</li>
+</ol>
+<p>Whichever is used is printed with the finding. Whether probing is on by default is still an open decision.</p>
+</section>
+
+<section>
+<h2 id="follow">Follow along</h2>
+<ul>
+<li>Source and issues: <a href="https://github.com/deburr-dev/deburr">github.com/deburr-dev/deburr</a>.</li>
+<li>Try to break the design: <a href="contributing.html">contributing</a> explains how a proposal or an RFC works.</li>
+</ul>
+</section>

@@ -1,0 +1,55 @@
+title: Contributing and RFCs
+description: How to take part in deburr: issues, the RFC process for contracts and design, pack data pull requests, and the rule that every false positive becomes a test.
+
+<section class="page-head">
+<p class="eyebrow">Contributing</p>
+<h1>Contributing and RFCs</h1>
+<p class="lede">deburr is early, which is the cheapest time to change its design. The most useful contributions now are objections, real config files that would trip a linter, and facts about how tools behave.</p>
+<div class="status" role="note"><span class="badge now">Pre-release · M0</span><p>This page describes the intended process. The repository's own <code>CONTRIBUTING</code> file and <code>docs/rfcs/</code> directory are authoritative once they land, at <a href="https://github.com/deburr-dev/deburr">github.com/deburr-dev/deburr</a>.</p></div>
+</section>
+
+<section>
+<h2 id="issues">Issues</h2>
+<p>Open an issue on the <a href="https://github.com/deburr-dev/deburr/issues">repository</a>. Useful ones:</p>
+<ul>
+<li><strong>A tool's behaviour with a bad key.</strong> What did it do, which version, and how do you know? The first-wave tools are being checked in M0.</li>
+<li><strong>A config that must not be flagged.</strong> A weird-but-legal file is a test case, and a false positive is treated as a bug.</li>
+<li><strong>A tool you want covered.</strong> Say where its config surface is documented or whether it publishes a schema; packs without a citable source are not accepted.</li>
+</ul>
+</section>
+
+<section>
+<h2 id="rfcs">The RFC process</h2>
+<p>Design that is expensive to undo goes through a written proposal first.</p>
+<h3 id="rfc-when">When an RFC is required</h3>
+<ul>
+<li>CLI commands, flags, exit statuses or output shapes.</li>
+<li>The JSON diagnostics format, the pack format, the compiled-pack codec, the cache layout.</li>
+<li>Trust: how extra packs are pinned and approved.</li>
+<li>New kernel decision logic, which also needs a Lean statement.</li>
+<li>A new format parser, a new dependency, platform or release policy that is costly to undo.</li>
+</ul>
+<p>Not needed for bug fixes, pack data, or upkeep.</p>
+<h3 id="rfc-how">How it works</h3>
+<ol>
+<li>An issue is labelled <code>needs-rfc</code>.</li>
+<li>The author copies the template to <code>docs/rfcs/YYYY-MM-DD-kebab-title.md</code> (the date is when drafting began; no serial numbers) and links issue and RFC to each other.</li>
+<li>Required sections: summary and motivation, observable behaviour, <strong>proof obligations</strong>, design and boundaries, compatibility, alternatives, evidence and rollout, unresolved questions, decision log.</li>
+<li>Review happens on the pull request. The owner decides contracts and trust; the status in the frontmatter is one of <code>draft</code>, <code>accepted</code>, <code>rejected</code>, <code>superseded</code>.</li>
+<li>Implementation pull requests reference the RFC. A later incompatible decision is a new RFC that supersedes the old one; rejected and superseded RFCs stay in the tree.</li>
+</ol>
+</section>
+
+<section>
+<h2 id="packs">Pack contributions</h2>
+<p>Packs are data, and the process is lighter than for code. Every key, type and version bound cites its source (docs, schema, or a source file at a tag). A pack pull request ships fixtures with the minimum set: clean, typo key, wrong type, bad choice, free-form section, unknown section, older and newer version, ignored file, parse error.</p>
+</section>
+
+<section>
+<h2 id="rules">Ground rules</h2>
+<ul>
+<li>A false positive is closed only with a fixture that reproduces it.</li>
+<li>Describe only what exists as existing. Planned material is marked planned, on this site and in the docs.</li>
+<li>Scope is fixed for now: Linux x86_64, user-level dotfiles, no pack registry. Proposals against those are welcome as RFCs, not as pull requests.</li>
+</ul>
+</section>
