@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://deburr-dev.github.io/sitemap.xml

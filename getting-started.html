@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Getting started · deburr</title>
+<meta name="description" content="deburr has no release yet. This page shows the planned first commands and how to follow progress.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://deburr-dev.github.io/getting-started.html">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="deburr">
+<meta property="og:title" content="Getting started · deburr">
+<meta property="og:description" content="deburr has no release yet. This page shows the planned first commands and how to follow progress.">
+<meta property="og:url" content="https://deburr-dev.github.io/getting-started.html">
+<meta property="og:image" content="https://deburr-dev.github.io/assets/og.png">
+<meta property="og:image:alt" content="deburr: take the burrs off your config. A mock-up diagnostic with the mistyped key underlined.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar">
+<a class="brand" href="index.html"><img class="logo-light" src="assets/brand/deburr-icon.svg" width="28" height="28" alt=""><img class="logo-dark" src="assets/brand/deburr-icon-dark.svg" width="28" height="28" alt="">deburr</a>
+<nav class="site-nav" aria-label="Main"><ul><li><a href="index.html">Overview</a></li><li><a href="getting-started.html" aria-current="page">Getting started</a></li><li><a href="design.html">Design</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="https://github.com/deburr-dev/deburr">GitHub</a></li></ul></nav>
+<label class="theme" hidden>Theme <select id="theme-select"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+</div></header>
+<main id="main" class="wrap">
+<section class="page-head">
+<p class="eyebrow">Getting started</p>
+<h1>Getting started</h1>
+<p class="lede">There is nothing to install yet, so there is nothing to get started with. This page is a placeholder that shows where 0.1.0 is aiming, so you can judge whether the design fits your files.</p>
+<div class="status" role="note"><span class="badge now">Pre-release · M0</span><p>Commands below are <strong>planned</strong> and subject to the CLI RFC. Do not copy them into scripts.</p></div>
+</section>
+
+<section>
+<h2 id="install">Install<a class="anchor" href="#install" aria-label="Link to this section">#</a></h2>
+<p><span class="badge">not released</span> Planned for 0.1.0: a static binary for Linux x86_64 on GitHub Releases, with a checksum, and a crate for <code>cargo install</code>. No installer script, no package-manager packages, no macOS or Windows builds.</p>
+</section>
+
+<section>
+<h2 id="first-run">The first run (planned)<a class="anchor" href="#first-run" aria-label="Link to this section">#</a></h2>
+<div class="panel"><pre tabindex="0"><code><span class="d-mut"># check everything deburr has a pack for under ~/.config</span>
+deburr check ~/.config
+
+<span class="d-mut"># explain a code from the output</span>
+deburr explain DBR-K001
+
+<span class="d-mut"># judge against a specific tool version instead of probing the installed one</span>
+deburr check --tool-version helix=25.07 ~/.config/helix
+
+<span class="d-mut"># never run a tool to read its version (use this in CI)</span>
+deburr check --no-probe ~/.config
+
+<span class="d-mut"># machine-readable output with byte spans</span>
+deburr check --format json ~/.config
+
+<span class="d-mut"># list the packs built into this binary</span>
+deburr packs list</code></pre></div>
+<p>Files that no pack matches are skipped silently. Exit status is planned as 0 when nothing at or above the fail level was found, 1 when something was, and 2 only when the run could not complete.</p>
+</section>
+
+<section>
+<h2 id="first-tools">What 0.1.0 is planned to cover<a class="anchor" href="#first-tools" aria-label="Link to this section">#</a></h2>
+<p>TOML only, for five tools that are commonly hand-edited and differ in how they react to a mistake: Helix, Alacritty, Starship, atuin and jj. git and ssh arrive with 0.3.0, when the gitconfig and ssh_config parsers do. See the <a href="roadmap.html">roadmap</a>.</p>
+</section>
+
+<section>
+<h2 id="version-sources">How the tool version is chosen (planned)<a class="anchor" href="#version-sources" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Given on the command line: <code>--tool-version helix=25.07</code>.</li>
+<li>Declared in a <code>deburr.toml</code> next to your dotfiles.</li>
+<li>Probed: the tool's own version command, only by a name its pack declares, with a timeout and an output cap. Switch off with <code>--no-probe</code>.</li>
+<li>Unknown: checked as the newest version the pack verified, and the output says the version was assumed.</li>
+</ol>
+<p>Whichever is used is printed with the finding. Whether probing is on by default is still an open decision.</p>
+</section>
+
+<section>
+<h2 id="follow">Follow along<a class="anchor" href="#follow" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Source and issues: <a href="https://github.com/deburr-dev/deburr">github.com/deburr-dev/deburr</a>.</li>
+<li>Try to break the design: <a href="contributing.html">contributing</a> explains how a proposal or an RFC works.</li>
+</ul>
+</section>
+
+</main>
+<footer class="site-footer"><div class="wrap">
+<ul><li><a href="https://github.com/deburr-dev/deburr">Source on GitHub</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="roadmap.html">Roadmap</a></li></ul>
+<p class="small" style="margin-top:12px">deburr is pre-release software in its design phase. This site sets no cookies, loads nothing from other hosts and runs no analytics. The only script remembers your theme choice in this browser.</p>
+</div></footer>
+</body>
+</html>

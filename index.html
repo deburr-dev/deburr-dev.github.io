@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>deburr: take the burrs off your config</title>
+<meta name="description" content="deburr is a planned offline linter for user dotfiles (atuin, helix, starship, alacritty, git, ssh). It reports exact spanned diagnostics and is version-aware about the tool installed on your machine. Pre-release.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://deburr-dev.github.io/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="deburr">
+<meta property="og:title" content="deburr: take the burrs off your config">
+<meta property="og:description" content="deburr is a planned offline linter for user dotfiles (atuin, helix, starship, alacritty, git, ssh). It reports exact spanned diagnostics and is version-aware about the tool installed on your machine. Pre-release.">
+<meta property="og:url" content="https://deburr-dev.github.io/">
+<meta property="og:image" content="https://deburr-dev.github.io/assets/og.png">
+<meta property="og:image:alt" content="deburr: take the burrs off your config. A mock-up diagnostic with the mistyped key underlined.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar">
+<a class="brand" href="index.html"><img class="logo-light" src="assets/brand/deburr-icon.svg" width="28" height="28" alt=""><img class="logo-dark" src="assets/brand/deburr-icon-dark.svg" width="28" height="28" alt="">deburr</a>
+<nav class="site-nav" aria-label="Main"><ul><li><a href="index.html" aria-current="page">Overview</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="design.html">Design</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="https://github.com/deburr-dev/deburr">GitHub</a></li></ul></nav>
+<label class="theme" hidden>Theme <select id="theme-select"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+</div></header>
+<main id="main" class="wrap">
+<section class="hero">
+<p class="eyebrow">A linter for dotfiles · Rust · Lean-first</p>
+<h1>Take the burrs off <span class="u">your config</span>.</h1>
+<p class="lede"><strong>deburr</strong> will check the config files in your home directory (Helix, Starship, Alacritty, atuin, git, ssh and more) against the <strong>version of each tool you actually run</strong>, and point at the exact bytes that are wrong. Offline. One static binary. Linux x86_64.</p>
+<div class="status" role="note"><span class="badge now">Pre-release · M0</span>
+<p><strong>Nothing to install yet.</strong> The design is written and the first spike is under way; there is no released program. Everything on this site describes the plan, and says so where it matters. The one example below is a mock-up.</p></div>
+<div class="cta"><a class="btn primary" href="design.html">Read the design</a><a class="btn" href="roadmap.html">See the roadmap</a><a class="btn" href="https://github.com/deburr-dev/deburr">Source on GitHub</a></div>
+</section>
+
+<section>
+<h2 id="example">What a finding will look like<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="cap">Mock-up from the design, not the output of a released program. Spans, codes and wording are not final.</p>
+<div class="panel"><pre tabindex="0" aria-label="Example deburr output: an unknown key error with a suggested fix, and a version warning"><code><span class="d-mut">$</span> deburr check ~/.config
+<span class="d-err">error[DBR-K001]</span>: unknown key `scrollof` in [editor]
+ <span class="d-lab">--&gt;</span> ~/.config/helix/config.toml:4:1
+  <span class="d-lab">|</span>
+<span class="d-lab">4 |</span> scrollof = 5
+  <span class="d-lab">|</span> <span class="d-span">^^^^^^^^</span> not a helix 25.07 key
+  <span class="d-lab">|</span>
+  <span class="d-lab">=</span> help: did you mean `scrolloff`?
+  <span class="d-lab">=</span> note: helix 25.07 (probed: hx --version) · pack helix r14, verified 24.03–25.07
+
+<span class="d-warn">warning[DBR-D002]</span>: `editor.inline-diagnostics` needs helix 25.01; this machine has 24.07
+ <span class="d-lab">--&gt;</span> ~/.config/helix/config.toml:9:1</code></pre></div>
+<p>Every finding carries the file, the exact byte range (shown as line and column), a stable code, the tool version it was judged against and where that version came from, and a fix when there is one. The same finding is available as JSON with byte offsets, so an editor, a CI annotator or a coding agent can act on it without parsing text.</p>
+</section>
+
+<section>
+<h2 id="why">Why a config file needs a linter<a class="anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>A tool's config file is a program nobody checks. What happens to a mistyped key depends on the tool, and each outcome is bad in its own way:</p>
+<div class="table-scroll"><table>
+<caption>What tools do with a key they do not know. Examples are our current understanding; verifying each one is part of M0.</caption>
+<thead><tr><th scope="col">The tool…</th><th scope="col">Example</th><th scope="col">You experience</th></tr></thead>
+<tbody>
+<tr><th scope="row">ignores it silently</th><td>git, atuin</td><td>The setting never takes effect. You find out weeks later, or never.</td></tr>
+<tr><th scope="row">warns somewhere you do not look</th><td>Alacritty (log), Starship (stderr at prompt time)</td><td>A warning scrolls past once, in another terminal.</td></tr>
+<tr><th scope="row">rejects the whole file</th><td>Helix, ssh</td><td>Defaults, or no start at all, an hour after the edit and on another machine.</td></tr>
+</tbody></table></div>
+<p>The second axis is time. Keys are added, renamed and removed between tool versions, and a dotfiles repository gets applied to machines running different versions. So "valid" is a function of the file, the tool <em>and the tool's version</em>, not of the file alone.</p>
+</section>
+
+<section>
+<h2 id="difference">How it differs from schema-based tools<a class="anchor" href="#difference" aria-label="Link to this section">#</a></h2>
+<p>Editors already have good validation for TOML, YAML and JSON when a JSON Schema exists: taplo, tombi, yaml-language-server and similar. deburr is not a replacement for them; it covers the cases they were not built for.</p>
+<div class="table-scroll"><table>
+<caption>Schema-driven validators versus deburr (planned). Our reading of the landscape as of December 2026; check each tool before relying on a row.</caption>
+<thead><tr><th scope="col"></th><th scope="col">Schema-driven validators</th><th scope="col">deburr (planned)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Knows</th><td>A JSON Schema for a file</td><td>The tool, and which version of it you have</td></tr>
+<tr><th scope="row">Versions</th><td>One schema, whichever version it describes</td><td>Per-key <code>since</code>, <code>removed</code>, <code>deprecated</code>; the installed version is given, declared or probed, and the verdict says which</td></tr>
+<tr><th scope="row">Formats</th><td>TOML, YAML, JSON where a schema exists</td><td>The same, plus <code>gitconfig</code> and <code>ssh_config</code>; KDL later</td></tr>
+<tr><th scope="row">Unknown keys</th><td>As permissive or strict as the schema says</td><td>Closed-world for a known tool; free-form sections are declared; a file no pack matches is skipped silently</td></tr>
+<tr><th scope="row">Network</th><td>Some fetch schemas by URL</td><td><code>check</code> has no network access by construction</td></tr>
+<tr><th scope="row">Out of date</th><td>Not applicable</td><td>An unverified tool version can lower a finding's severity, never raise it</td></tr>
+</tbody></table></div>
+<p>JSON Schema is still useful to us: it is an <em>import</em> format for building definitions in CI, not the engine's model.</p>
+</section>
+
+<section>
+<h2 id="promises">What it is designed to promise<a class="anchor" href="#promises" aria-label="Link to this section">#</a></h2>
+<p>A linter that cries wolf gets uninstalled. The design states eight laws that are meant to run as tests against every definition pack. Three of them:</p>
+<div class="grid">
+<div class="card"><h3 id="no-false-alarms-from-old-data">No false alarms from old data<a class="anchor" href="#no-false-alarms-from-old-data" aria-label="Link to this section">#</a></h3><p>A tool version outside what a pack was verified against, or an unknown version, never raises a severity and never fails a run by itself.</p></div>
+<div class="card"><h3 id="silent-where-it-knows-nothing">Silent where it knows nothing<a class="anchor" href="#silent-where-it-knows-nothing" aria-label="Link to this section">#</a></h3><p>A file no pack matches produces no diagnostic. Free-form sections such as keymaps produce none either.</p></div>
+<div class="card"><h3 id="same-input-same-bytes">Same input, same bytes<a class="anchor" href="#same-input-same-bytes" aria-label="Link to this section">#</a></h3><p>Findings are ordered deterministically, offline, and nothing is written unless you pass <code>--fix</code>.</p></div>
+</div>
+<p><a href="design.html#laws">All eight laws</a>, and what is proved in Lean versus tested, are on the <a href="design.html">design page</a>.</p>
+</section>
+
+<section>
+<h2 id="surfaces">Three surfaces, one engine<a class="anchor" href="#surfaces" aria-label="Link to this section">#</a></h2>
+<div class="grid">
+<div class="card"><h3 id="cli">CLI<a class="anchor" href="#cli" aria-label="Link to this section">#</a></h3><p><code>deburr check</code>, <code>explain</code>, <code>packs</code>. For your terminal, pre-commit and CI.</p></div>
+<div class="card"><h3 id="language-server">Language server<a class="anchor" href="#language-server" aria-label="Link to this section">#</a></h3><p><code>deburr lsp</code>: diagnostics, hover, completion and quick fixes while you type. Planned for 0.5.</p></div>
+<div class="card"><h3 id="json-contract">JSON contract<a class="anchor" href="#json-contract" aria-label="Link to this section">#</a></h3><p>Stable output with byte spans, for other programs to render or act on.</p></div>
+</div>
+<p>Definitions ("packs") are data, versioned per key, and <strong>embedded in the binary</strong>. There is no pack registry before 1.0 and no run-time contact with upstream. Extra packs you write yourself are loaded from disk only when you pin their sha256 or approve them explicitly.</p>
+</section>
+
+<section>
+<h2 id="proof">Lean first<a class="anchor" href="#proof" aria-label="Link to this section">#</a></h2>
+<p>The kernel is small on purpose: positions, version order, the verdict, severity precedence, finding order, exit status. Each claim about it is stated and proved in Lean 4 <em>before</em> the Rust that implements it is written. Parsers, pack tables, rendering and the language server are tested, not proved, and the site will keep saying so. Nothing is proved yet. <a href="design.html#kernel">The claim list</a> is the plan.</p>
+</section>
+
+<section>
+<h2 id="status">Status and roadmap<a class="anchor" href="#status" aria-label="Link to this section">#</a></h2>
+<p>Pre-release. Milestone M0 is the design spike; there are no numbered releases yet. Platform scope is decided: <strong>Linux x86_64 only</strong>, and <strong>user-level dotfiles only</strong>.</p>
+<div class="table-scroll"><table>
+<caption>Milestones in order. No dates are promised.</caption>
+<thead><tr><th scope="col">Milestone</th><th scope="col">Goal</th><th scope="col">State</th></tr></thead>
+<tbody>
+<tr><th scope="row">M0</th><td>Settle the design questions that code can settle</td><td><span class="badge now">in progress</span></td></tr>
+<tr><th scope="row">0.1.0</th><td>TOML, five tools, exact spans</td><td><span class="badge">planned</span></td></tr>
+<tr><th scope="row">0.2.0</th><td>Version-aware verdicts</td><td><span class="badge">planned</span></td></tr>
+<tr><th scope="row">0.3.0</th><td>gitconfig, ssh_config, JSON, YAML; SARIF, pre-commit</td><td><span class="badge">planned</span></td></tr>
+<tr><th scope="row">0.4.0</th><td>Local extra packs, pinned or approved</td><td><span class="badge">planned</span></td></tr>
+<tr><th scope="row">0.5.0</th><td>Language server, <code>--fix</code></td><td><span class="badge">planned</span></td></tr>
+</tbody></table></div>
+<p><a href="roadmap.html">The full roadmap</a> has the rest and what each milestone leaves out.</p>
+</section>
+
+<section>
+<h2 id="install">Install<a class="anchor" href="#install" aria-label="Link to this section">#</a></h2>
+<p><span class="badge">not released</span> There is nothing to install. The plan is a static Linux x86_64 binary on GitHub Releases and a crate for <code>cargo install</code>. This section will carry the real commands, and checksums, when 0.1.0 exists. <a href="getting-started.html">Getting started</a> shows what the first commands are planned to be.</p>
+</section>
+
+</main>
+<footer class="site-footer"><div class="wrap">
+<ul><li><a href="https://github.com/deburr-dev/deburr">Source on GitHub</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="roadmap.html">Roadmap</a></li></ul>
+<p class="small" style="margin-top:12px">deburr is pre-release software in its design phase. This site sets no cookies, loads nothing from other hosts and runs no analytics. The only script remembers your theme choice in this browser.</p>
+</div></footer>
+</body>
+</html>
