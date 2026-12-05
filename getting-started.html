@@ -38,7 +38,9 @@
 
 <section>
 <h2 id="install">Install<a class="anchor" href="#install" aria-label="Link to this section">#</a></h2>
-<p><span class="badge">not released</span> Planned for 0.1.0: a static binary for Linux x86_64 on GitHub Releases, with a checksum, and a crate for <code>cargo install</code>. No installer script, no package-manager packages, no macOS or Windows builds.</p>
+<p><span class="badge">not released</span> No binary release is published yet. The <a href="install.sh">installer script</a> is available for inspection. After a qualified release, the command below will install its static Linux x86_64 binary in <code>~/.local/bin</code>, checking the published SHA-256 before replacing anything. No sudo, shell-profile edits or package manager are needed.</p>
+<div class="panel"><pre tabindex="0"><code>curl -fsSL https://deburr-dev.github.io/install.sh | sh</code></pre></div>
+<p>To inspect before running, download the script to a file and run <code>sh install.sh --help</code>. Use <code>--prefix DIR</code> for another binary directory. If Gripsack manages your tools, pin the release in Gripsack instead; do not replace its links.</p>
 </section>
 
 <section>
