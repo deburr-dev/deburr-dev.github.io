@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Commit locally rendered public/ and dispatch one upload-only Pages job.
+"""Publish locally rendered public/ to the GitHub Pages source branch.
 
     python3 website/publish.py
 
-Run website/build.py first. This pushes public/ to the published-site branch
-(never force-pushed) and dispatches .github/workflows/pages.yml with that
-commit's full SHA.
+Run website/build.py first. Pages serves the root of published-site with
+Jekyll disabled. The branch is never force-pushed.
 """
-import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -25,7 +23,7 @@ def git(directory, *arguments):
 
 
 def main():
-    for name in ("index.html", "404.html"):
+    for name in ("index.html", "404.html", "install.sh"):
         if not (PUBLIC / name).is_file():
             raise SystemExit("Build public/ with website/build.py before publishing")
     for path in PUBLIC.rglob("*"):
@@ -68,9 +66,7 @@ def main():
         commit = git(staging, "rev-parse", "HEAD")
         # No force push: concurrent publication must be reconciled, not erased.
         git(staging, "push", "origin", f"HEAD:refs/heads/{BRANCH}")
-    subprocess.run(["gh", "workflow", "run", "pages.yml", "--repo", REPOSITORY,
-                    "--ref", "main", "-f", f"site_commit={commit}"], check=True)
-    print(f"Dispatched static publication for {commit}; no product build or signing.")
+    print(f"Published static source {commit} to {BRANCH}; Pages deploys branch updates.")
 
 
 if __name__ == "__main__":

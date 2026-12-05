@@ -34,9 +34,15 @@ on the authored pages as well.
 
 ## Publish
 
-The site is built locally; Pages only uploads. `python3 website/publish.py` pushes `public/` to
-the `published-site` branch and dispatches `.github/workflows/pages.yml` with that commit's SHA.
-CI never builds the site.
+Run `python3 website/build.py` and then `python3 website/publish.py`. The publisher
+pushes only the rendered `public/` tree to `published-site`. Pages is configured to
+deploy from the root of that branch; `.nojekyll` disables Jekyll. No workflow
+dispatch or remote site generation is needed. After deployment, compare the live
+installer with the local build:
+
+```sh
+curl -fsS https://deburr-dev.github.io/install.sh | cmp public/install.sh -
+```
 
 ## Logo and images
 
