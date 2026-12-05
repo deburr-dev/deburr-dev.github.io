@@ -91,7 +91,7 @@ def layout(name, meta, body):
 </main>
 <footer class="site-footer"><div class="wrap">
 <ul><li><a href="{REPO}">Source on GitHub</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="roadmap.html">Roadmap</a></li></ul>
-<p class="small" style="margin-top:12px">Available from source for Linux x86_64. No public binary release yet. This site sets no cookies, loads nothing from other hosts and runs no analytics. The only script remembers your theme choice in this browser.</p>
+<p class="small" style="margin-top:12px"><a href="getting-started.html#install">Install deburr for Linux x86_64.</a> This site sets no cookies, loads nothing from other hosts and runs no analytics. The only script remembers your theme choice in this browser.</p>
 </div></footer>
 </body>
 </html>

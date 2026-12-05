@@ -1,9 +1,13 @@
 # deburr-dev.github.io
 
 Source of the website for [deburr](https://github.com/deburr-dev/deburr), an offline
-TOML checker for user dotfiles on Linux x86_64. There is no public binary release.
-If Pages is unavailable, follow the [source build instructions](https://github.com/deburr-dev/deburr/blob/833e73576aae4e8b32548c03086091c2ccd0d287/README.md#try-it-from-source).
-The [raw HTTPS installer source](https://raw.githubusercontent.com/deburr-dev/deburr-dev.github.io/77e2e0e6447c9e02ca39e648714fd6af1dab55fd/install.sh) is for inspection; no release is selected by default.
+TOML checker for user dotfiles on Linux x86_64. Install the [0.1.0 prerelease](https://github.com/deburr-dev/deburr/releases/tag/v0.1.0) without sudo:
+
+```sh
+curl --proto '=https' -fsSL https://deburr-dev.github.io/install.sh | sh
+```
+
+See the [getting-started guide](https://deburr-dev.github.io/getting-started.html) to inspect the installer, choose a directory or build from source.
 
 ## Build and preview
 
