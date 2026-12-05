@@ -9,10 +9,10 @@ description: Build deburr from a pinned source revision and check a two-line Hel
 
 <section>
 <h2 id="install">Build from source</h2>
-<p><strong>No public binary release yet.</strong> Use Linux x86_64 with Git, a native Rust build environment and rustup for the <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/rust-toolchain.toml">pinned toolchain</a>. A first build may download dependencies; running <code>check</code> does not.</p>
+<p><strong>No public binary release yet.</strong> Use Linux x86_64 with Git, a native Rust build environment and rustup for the <a href="https://github.com/deburr-dev/deburr/blob/833e73576aae4e8b32548c03086091c2ccd0d287/rust-toolchain.toml">pinned toolchain</a>. A first build may download dependencies; running <code>check</code> does not.</p>
 <div class="panel"><pre tabindex="0"><code>git clone https://github.com/deburr-dev/deburr.git
 cd deburr
-git checkout --detach dd51ac39ee15a300d9fd257e0f748b33db9d3567
+git checkout --detach 833e73576aae4e8b32548c03086091c2ccd0d287
 cargo build --locked --release -p deburr
 checker="$PWD/target/release/deburr"
 "$checker" packs list</code></pre></div>
@@ -36,20 +36,32 @@ The selected definition has no such key in this closed table. Check the spelling
 
 <section>
 <h2 id="json">Use the JSON contract</h2>
-<p>Before correcting the typo, run either command below from the scratch directory. Both write a <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/schema/diagnostics-v1.json">deburr.diagnostics/v1</a> report to standard output. Its first diagnostic has code <code>DBR-K001</code>, start <code>9</code> and end <code>17</code> (exclusive). The report also identifies the pack and how the version was supplied.</p>
+<p>Before correcting the typo, run either command below from the scratch directory. Both write a <a href="https://github.com/deburr-dev/deburr/blob/833e73576aae4e8b32548c03086091c2ccd0d287/schema/diagnostics-v1.json">deburr.diagnostics/v1</a> report to standard output. Its first diagnostic has code <code>DBR-K001</code>, start <code>9</code> and end <code>17</code> (exclusive). The report also identifies the pack and how the version was supplied.</p>
 <div class="panel"><pre tabindex="0"><code>"$checker" check --format json --layout home=home --tool-version helix=25.07.1 home
 
 printf '%s\n' '{"schema":"deburr.request/v1","paths":["home"],"layout":{"home":"home"},"tool_versions":{"helix":"25.07.1"}}' |
   "$checker" check --request - --format json</code></pre></div>
-<p><a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/schema/request-v1.json">Request v1</a> accepts explicit paths on stdin. A completed check exits <strong>0</strong> below the failure threshold or <strong>1</strong> at or above it (default: error). <strong>2</strong> means the run could not complete; never interpret missing output as a clean file.</p>
+<p><a href="https://github.com/deburr-dev/deburr/blob/833e73576aae4e8b32548c03086091c2ccd0d287/schema/request-v1.json">Request v1</a> accepts explicit paths on stdin. A completed check exits <strong>0</strong> below the failure threshold or <strong>1</strong> at or above it (default: error). <strong>2</strong> means the run could not complete; never interpret missing output as a clean file.</p>
 </section>
 
 <section>
-<h2 id="installer">What about the curl installer?</h2>
-<p>The <a href="install.sh">installer script</a> has no published version selected. It cannot install a release by default. For inspection independently of Pages, read its <a href="https://raw.githubusercontent.com/deburr-dev/deburr-dev.github.io/77e2e0e6447c9e02ca39e648714fd6af1dab55fd/install.sh">raw HTTPS source</a>. Until the first qualified binary and SHA-256 sidecar are published, use the source build above or the <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/README.md#try-it-from-source">source-only instructions on GitHub</a>.</p>
-<p>To inspect a local copy in the scratch directory without executing an installer:</p>
-<div class="panel"><pre tabindex="0"><code>curl -fsSL -o install.sh \
-  https://raw.githubusercontent.com/deburr-dev/deburr-dev.github.io/77e2e0e6447c9e02ca39e648714fd6af1dab55fd/install.sh
-less install.sh</code></pre></div>
-<p>After publication the installer is intended to verify the downloaded archive against its checksum and install into <code>~/.local/bin</code> without sudo. That checksum verifies integrity, not publisher identity; releases before 1.0 are unsigned.</p>
+<h2 id="gripsack">Check before deploying with Gripsack</h2>
+<p>From your Gripsack 1.0 home workspace, capture a locked plan for the environment you want to check (here, <code>work</code>). Keep the plan outside the workspace. The <code>&amp;&amp;</code> chain stops if the lock is stale or the plan fails.</p>
+<div class="panel"><pre tabindex="0"><code>(
+  plan=$(mktemp) || exit 2
+  trap 'rm -f "$plan"' EXIT
+  grip --home lock --check &amp;&amp;
+    grip plan work --json --locked &gt; "$plan" &amp;&amp;
+    "$checker" check --layout gripsack=work --gripsack-plan "$plan" .
+)</code></pre></div>
+<p>A deployed Helix path selects the Helix pack even when the winning file lives under <code>home.work/</code> or comes from a <code>[files]</code> entry. Read the finding at that source file. Unsupported blocks are skipped with a reason. Deburr does not run Gripsack, apply the plan, offer edits, or infer tool versions from the lock.</p>
+</section>
+
+<section>
+<h2 id="installer">Preview the curl installer</h2>
+<p>There is no binary to install yet. To inspect the <a href="install.sh">installer</a> and preview the 0.1.0 download path without installing anything, run this in a scratch directory:</p>
+<div class="panel"><pre tabindex="0"><code>curl --proto '=https' -fsSL https://deburr-dev.github.io/install.sh -o install.sh
+less install.sh
+sh install.sh --version 0.1.0 --dry-run</code></pre></div>
+<p>The preview does not contact the release server. For a published version the installer checks the archive against its SHA-256 sidecar, checks the executable's version, then replaces <code>~/.local/bin/deburr</code>. Override the binary directory with <code>--prefix DIR</code>. No sudo, no profile edits. The checksum detects download corruption; it is not a signature.</p>
 </section>

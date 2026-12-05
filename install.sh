@@ -11,6 +11,9 @@ Usage: sh install.sh [--version X.Y.Z] [--prefix DIR] [--dry-run]
   --prefix    Binary directory, default $HOME/.local/bin.
   --dry-run   Show the source and destination; download and write nothing.
   --help      Show this help.
+
+Only the deburr executable is installed. No sudo or PATH changes.
+To pass options through a pipe, use: sh -s -- --version X.Y.Z --dry-run
 EOF
 }
 
@@ -51,6 +54,7 @@ main() {
     work=$(mktemp -d); stage=''
     trap 'rm -rf -- "$work"; if [ -n "$stage" ]; then rm -f -- "$stage"; fi' EXIT
     trap 'exit 1' HUP INT TERM
+    printf 'Downloading deburr %s and its SHA-256 checksum…\n' "$version"
     for suffix in '' .sha256; do
         curl --proto "$protocols" --proto-redir '=https' --tlsv1.2 --fail --silent --show-error --location --retry 2 \
             --output "$work/$name.tar.gz$suffix" "$url$suffix" || die "could not download $url$suffix; nothing installed"
@@ -64,8 +68,11 @@ main() {
     result=$("$stage" --version </dev/null) || die 'downloaded binary failed its version check; nothing installed'
     [ "$(printf '%s\n' "$result" | head -n 1)" = "deburr $version" ] || die 'archive version does not match the release; nothing installed'
     mv -fT -- "$stage" "$dest"; stage=''
-    printf 'Installed deburr %s to %s\n' "$version" "$dest"
-    case ":${PATH:-}:" in *":$prefix:"*) ;; *) printf 'Run it with: "%s" --version\n' "$dest" ;; esac
+    printf 'Installed deburr %s to %s (SHA-256 verified).\n' "$version" "$dest"
+    case ":${PATH:-}:" in
+        *":$prefix:"*) printf 'Next: deburr packs list\n' ;;
+        *) printf 'This directory is not on PATH. Use the installed executable directly, or add %s to PATH.\n' "$prefix" ;;
+    esac
 }
 
 main "$@"

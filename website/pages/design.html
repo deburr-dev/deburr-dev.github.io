@@ -9,7 +9,7 @@ description: How the source-built checker matches files and judges versions, and
 
 <section>
 <h2 id="packs">From installed path to source span</h2>
-<p>The checker matches paths against its <a href="tools.html">embedded definitions</a> before parsing TOML. Match live paths, or give it a repository subtree that mirrors one home with <code>--layout home=DIR</code>. It does not infer the tool from a filename like <code>config.toml</code>. Layered Gripsack workspaces need a destination-to-source mapping; the <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/docs/rfcs/2026-12-05-gripsack-workspaces.md">plan adapter is a proposal</a>, not an available layout.</p>
+<p>The checker matches installed paths against its <a href="tools.html">embedded definitions</a> before parsing TOML. It does not guess a tool from a filename like <code>config.toml</code>. For a home-shaped repository, <code>--layout home=DIR</code> maps paths to their destinations. For a layered Gripsack workspace, <a href="getting-started.html#gripsack">supply the deployment plan</a>: the destination selects the definition, but findings point into the workspace file that supplies the bytes, not the deployed copy.</p>
 <p>A matched definition describes keys, types and constraints with upstream citations. Unmatched files and declared free-form settings do not generate unknown-key errors. Syntax is a separate question: even a file with free-form keys must be valid TOML. Diagnostics use spans in the original bytes; invalid UTF-8 is reported without pretending there is a text location.</p>
 </section>
 
@@ -28,17 +28,17 @@ description: How the source-built checker matches files and judges versions, and
 
 <section>
 <h2 id="assurance">Proved, tested, not guaranteed</h2>
-<p>The <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/docs/spec/kernel.md#claims">kernel claim table</a> names individual theorems and their Rust counterparts. It is a record of claims about <strong>Lean definitions</strong>, not a proof of the executable.</p>
+<p>The <a href="https://github.com/deburr-dev/deburr/blob/833e73576aae4e8b32548c03086091c2ccd0d287/docs/spec/kernel.md#claims">kernel claim table</a> names individual theorems and their Rust counterparts. It is a record of claims about <strong>Lean definitions</strong>, not a proof of the executable.</p>
 <ul>
 <li><strong>Proved in Lean:</strong> position bounds and byte-offset round trips; span and version ordering; verdict and severity decisions; suppression, exit status and finding order; pack admission and selection; and nearest-key suggestions, including tie-breaking. An admission theorem does not mean this CLI loads local packs.</li>
-<li><strong>Tested in Rust:</strong> the gate regenerates vectors from Lean and replays them against the Rust mirror. Mutation checks test whether those comparisons catch changes. There is no extraction proof that the Rust functions implement the definitions. Some byte-level details, including digest and message ordering, are linked by tests, not theorems. See the <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/proofs/README.md">proof guide</a>.</li>
-<li><strong>Outside the proof:</strong> TOML parsing, discovery, pack accuracy and rendering. The <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/e2e/pack_fixtures.py">end-to-end fixture runner</a> compares actual reports with expected output. Fixtures catch regressions; they cannot guarantee an upstream tool accepts every file deburr considers clean.</li>
+<li><strong>Tested in Rust:</strong> the gate regenerates vectors from Lean and replays them against the Rust mirror. Mutation checks test whether those comparisons catch changes. There is no extraction proof that the Rust functions implement the definitions. Some byte-level details, including digest and message ordering, are linked by tests, not theorems. See the <a href="https://github.com/deburr-dev/deburr/blob/833e73576aae4e8b32548c03086091c2ccd0d287/proofs/README.md">proof guide</a>.</li>
+<li><strong>Outside the proof:</strong> TOML parsing, discovery, pack accuracy and rendering. The <a href="https://github.com/deburr-dev/deburr/blob/833e73576aae4e8b32548c03086091c2ccd0d287/e2e/pack_fixtures.py">end-to-end fixture runner</a> compares actual reports with expected output. Fixtures catch regressions; they cannot guarantee an upstream tool accepts every file deburr considers clean.</li>
 </ul>
 </section>
 
 <section>
 <h2 id="laws">What the eight laws guard</h2>
-<p>The laws cover unmatched files (L1), free-form content (L2), version standing (L3), deterministic output (L4), offline and read-only checks (L5), incomplete runs (L6), secret values in output (L7), and source spans (L8). The <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/laws/pack_laws.py">binary law runner</a> exercises L1, L2, L3, L4, L6 and L8. Not all eight are end-to-end theorems.</p>
+<p>The laws cover unmatched files (L1), free-form content (L2), version standing (L3), deterministic output (L4), offline and read-only checks (L5), incomplete runs (L6), secret values in output (L7), and source spans (L8). The <a href="https://github.com/deburr-dev/deburr/blob/833e73576aae4e8b32548c03086091c2ccd0d287/laws/pack_laws.py">binary law runner</a> exercises L1, L2, L3, L4, L6 and L8. Not all eight are end-to-end theorems.</p>
 </section>
 
 <section>

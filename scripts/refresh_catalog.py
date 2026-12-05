@@ -7,7 +7,7 @@ import re
 import subprocess
 import tomllib
 
-PRODUCT = "dd51ac39ee15a300d9fd257e0f748b33db9d3567"
+PRODUCT = "833e73576aae4e8b32548c03086091c2ccd0d287"
 REPO = "https://github.com/deburr-dev/deburr"
 BLOB = f"{REPO}/blob/{PRODUCT}"
 TREE = f"{REPO}/tree/{PRODUCT}"
