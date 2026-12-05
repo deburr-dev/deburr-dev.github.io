@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Design overview · deburr</title>
-<meta name="description" content="How deburr is designed: embedded version-aware packs, a Lean-proved kernel, executable laws, and the line between what is proved, tested and assumed.">
+<title>Design and assurance · deburr</title>
+<meta name="description" content="How the source-built checker matches files and judges versions, and where its Lean proofs end and testing begins.">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://deburr-dev.github.io/design.html">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -14,8 +14,8 @@
 <script src="assets/theme.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="deburr">
-<meta property="og:title" content="Design overview · deburr">
-<meta property="og:description" content="How deburr is designed: embedded version-aware packs, a Lean-proved kernel, executable laws, and the line between what is proved, tested and assumed.">
+<meta property="og:title" content="Design and assurance · deburr">
+<meta property="og:description" content="How the source-built checker matches files and judges versions, and where its Lean proofs end and testing begins.">
 <meta property="og:url" content="https://deburr-dev.github.io/design.html">
 <meta property="og:image" content="https://deburr-dev.github.io/assets/og.png">
 <meta property="og:image:alt" content="deburr: take the burrs off your config. A mock-up diagnostic with the mistyped key underlined.">
@@ -25,147 +25,59 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap bar">
 <a class="brand" href="index.html"><img class="logo-light" src="assets/brand/deburr-icon.svg" width="28" height="28" alt=""><img class="logo-dark" src="assets/brand/deburr-icon-dark.svg" width="28" height="28" alt="">deburr</a>
-<nav class="site-nav" aria-label="Main"><ul><li><a href="index.html">Overview</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="design.html" aria-current="page">Design</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="https://github.com/deburr-dev/deburr">GitHub</a></li></ul></nav>
 <label class="theme" hidden>Theme <select id="theme-select"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<nav class="site-nav" aria-label="Main"><ul><li><a href="index.html">Overview</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="tools.html">Tools</a></li><li><a href="rules.html">Rules</a></li><li><a href="design.html" aria-current="page">Design</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="https://github.com/deburr-dev/deburr">GitHub</a></li></ul></nav>
 </div></header>
 <main id="main" class="wrap">
 <section class="page-head">
-<p class="eyebrow">Design</p>
-<h1>Design overview</h1>
-<p class="lede">A summary of the design as written in the project's design documents. Everything here is <strong>planned</strong>; M0 exists to test these decisions with code.</p>
-<nav class="toc" aria-label="On this page"><ul>
-<li><a href="#shape">Shape of the project</a></li>
-<li><a href="#packs">Packs: definitions as data</a></li>
-<li><a href="#trust">Trust for extra packs</a></li>
-<li><a href="#standing">Version standing</a></li>
-<li><a href="#laws">The eight laws</a></li>
-<li><a href="#kernel">The Lean kernel</a></li>
-<li><a href="#assurance">Proved, tested, assumed</a></li>
-<li><a href="#non-goals">Non-goals</a></li>
-</ul></nav>
+<p class="eyebrow">Design · Assurance</p>
+<h1>What can a finding tell you?</h1>
+<p class="lede">Three things matter: which config file this is, which definition describes it, and which version of the tool will read it. A spelling mistake in a closed table is useful to report. A new setting in a release deburr has never checked deserves more caution.</p>
 </section>
 
 <section>
-<h2 id="shape">Shape of the project<a class="anchor" href="#shape" aria-label="Link to this section">#</a></h2>
-<p>One repository, one binary, three surfaces (CLI, language server, JSON contract), built from library crates. Parsing and checking are pure functions over data; effects (reading files, probing a tool version, writing output) are small ports that only the outermost crate implements.</p>
+<h2 id="packs">From installed path to source span<a class="anchor" href="#packs" aria-label="Link to this section">#</a></h2>
+<p>The checker matches paths against its <a href="tools.html">embedded definitions</a> before parsing TOML. Match live paths, or give it a repository subtree that mirrors one home with <code>--layout home=DIR</code>. It does not infer the tool from a filename like <code>config.toml</code>. Layered Gripsack workspaces need a destination-to-source mapping; the <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/docs/rfcs/2026-12-05-gripsack-workspaces.md">plan adapter is a proposal</a>, not an available layout.</p>
+<p>A matched definition describes keys, types and constraints with upstream citations. Unmatched files and declared free-form settings do not generate unknown-key errors. Syntax is a separate question: even a file with free-form keys must be valid TOML. Diagnostics use spans in the original bytes; invalid UTF-8 is reported without pretending there is a text location.</p>
+</section>
+
+<section>
+<h2 id="standing">How version standing affects severity<a class="anchor" href="#standing" aria-label="Link to this section">#</a></h2>
 <div class="table-scroll"><table>
-<caption>The eight planned crates, innermost first.</caption>
-<thead><tr><th scope="col">Crate</th><th scope="col">Holds</th></tr></thead>
+<caption>For an unknown key in a closed table</caption>
+<thead><tr><th scope="col">Tool version</th><th scope="col">Standing</th><th scope="col">What to expect</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>deburr-kernel</code></th><td>The decisions that are proved: positions and spans, version order, verdict, severity, finding order, exit status. No dependencies.</td></tr>
-<tr><th scope="row"><code>deburr-syntax</code></th><td>One parser per format, all producing the same tree with a byte span on every node, including array members.</td></tr>
-<tr><th scope="row"><code>deburr-model</code></th><td>Pack format, pack admission, the JSON Schema importer, the diagnostic data types.</td></tr>
-<tr><th scope="row"><code>deburr-engine</code></th><td>Discovery, tool and version resolution, the check and fix drivers, with the effects behind traits.</td></tr>
-<tr><th scope="row"><code>deburr-lsp</code></th><td>The language server as a state machine with no transport.</td></tr>
-<tr><th scope="row"><code>deburr-cli</code></th><td>Commands, renderers (text, JSON, SARIF), exit mapping.</td></tr>
-<tr><th scope="row"><code>deburr-host</code></th><td>The real adapters: filesystem, process spawn for probes, stdio.</td></tr>
-<tr><th scope="row"><code>deburr</code></th><td><code>main</code>, which builds the adapters and embeds the packs.</td></tr>
+<tr><th scope="row">Within the pack's verified bounds</th><td>Verified</td><td>The definition's severity applies.</td></tr>
+<tr><th scope="row">Above or below the bounds</th><td>Newer or older</td><td>Table-dependent findings are at most warnings. The pack may be missing facts about this release.</td></tr>
+<tr><th scope="row">Not supplied</th><td>Assumed</td><td>The pack's severity applies. An assumed version is not evidence of the version installed on this machine.</td></tr>
 </tbody></table></div>
-<p>The layering is meant to be enforced by Tauten, the same discipline used by the author's other Rust projects. It is a design intent until the workspace exists.</p>
-<p><strong>Why a separate binary.</strong> A previous version of this idea lived inside another tool and was removed: definitions change weekly, and tying them to that tool's release cadence and proof gate made both worse. deburr is its own project and is not tied to any one consumer.</p>
+<p>Syntax findings do not weaken with the version. A known removal can still be an error even above the verified range. Version standing alone never raises severity and is not itself a failing finding. Pass <code>--tool-version TOOL=VERSION</code> when the target version is known; this checker does not probe tools.</p>
 </section>
 
 <section>
-<h2 id="packs">Packs: definitions as data<a class="anchor" href="#packs" aria-label="Link to this section">#</a></h2>
-<p>A pack describes one tool's config surface: its files, its keys and types, and for each key the versions it exists in. Adding a tool is a data change, reviewed with a cited source for every entry. <strong>Never guess a key</strong>: an entry traces to the tool's docs, schema or source.</p>
+<h2 id="assurance">Proved, tested, not guaranteed<a class="anchor" href="#assurance" aria-label="Link to this section">#</a></h2>
+<p>The <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/docs/spec/kernel.md#claims">kernel claim table</a> names individual theorems and their Rust counterparts. It is a record of claims about <strong>Lean definitions</strong>, not a proof of the executable.</p>
 <ul>
-<li><strong>Versioned per key</strong>, not one table per tool version: <code>since</code>, <code>removed</code>, <code>deprecated</code>, plus the range of versions the pack was verified against.</li>
-<li><strong>Embedded in the binary.</strong> It works offline on day one, and a pack changes only with a release of deburr. There is <strong>no pack registry before 1.0</strong> and no signing infrastructure to run.</li>
-<li><strong>Freshness happens in CI, not on your machine.</strong> Upstream schemas, tool source and docs are consumed by importers and a source-diff watcher, which open reviewed pull requests. An oracle job checks packs against real tool binaries.</li>
-<li><strong>Evidence tiers</strong> are shown per tool: <em>derived</em> from an upstream schema, <em>oracle</em>-checked against the real binary, or <em>reviewed</em> by a person.</li>
-<li><strong>First-party packs are the author's own tools.</strong> Helix, Starship, atuin, tuicr and strop first, then yazi, lazygit, gh-dash, gitui, bat, Claude Code settings and oh-my-posh. Anything else is a community pack, which you can load under the trust rule below.</li>
-<li><strong>Partial coverage beats wrong coverage.</strong> Free-form areas are declared free and never checked.</li>
+<li><strong>Proved in Lean:</strong> position bounds and byte-offset round trips; span and version ordering; verdict and severity decisions; suppression, exit status and finding order; pack admission and selection; and nearest-key suggestions, including tie-breaking. An admission theorem does not mean this CLI loads local packs.</li>
+<li><strong>Tested in Rust:</strong> the gate regenerates vectors from Lean and replays them against the Rust mirror. Mutation checks test whether those comparisons catch changes. There is no extraction proof that the Rust functions implement the definitions. Some byte-level details, including digest and message ordering, are linked by tests, not theorems. See the <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/proofs/README.md">proof guide</a>.</li>
+<li><strong>Outside the proof:</strong> TOML parsing, discovery, pack accuracy and rendering. The <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/e2e/pack_fixtures.py">end-to-end fixture runner</a> compares actual reports with expected output. Fixtures catch regressions; they cannot guarantee an upstream tool accepts every file deburr considers clean.</li>
 </ul>
 </section>
 
 <section>
-<h2 id="trust">Trust for extra packs<a class="anchor" href="#trust" aria-label="Link to this section">#</a></h2>
-<p>You can write a pack for a tool deburr does not know. It is loaded from a local path and is <strong>not trusted by default</strong>. It is used only if you either:</p>
-<ol>
-<li>pin its <strong>sha256</strong> in your project's <code>deburr.toml</code>, so a changed file is refused; or</li>
-<li>give <strong>explicit approval</strong> for that exact content in an interactive session.</li>
-</ol>
-<p>A local JSON Schema can feed the importer for a tool without a pack; a <code>$schema</code> URL inside a file is never fetched. <code>check</code> cannot reach the network at all.</p>
+<h2 id="laws">What the eight laws guard<a class="anchor" href="#laws" aria-label="Link to this section">#</a></h2>
+<p>The laws cover unmatched files (L1), free-form content (L2), version standing (L3), deterministic output (L4), offline and read-only checks (L5), incomplete runs (L6), secret values in output (L7), and source spans (L8). The <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/laws/pack_laws.py">binary law runner</a> exercises L1, L2, L3, L4, L6 and L8. Not all eight are end-to-end theorems.</p>
 </section>
 
 <section>
-<h2 id="standing">Version standing<a class="anchor" href="#standing" aria-label="Link to this section">#</a></h2>
-<p>The version of the tool is resolved (given, declared, probed, or unknown) and the verdict depends on where it stands relative to what the pack was verified against.</p>
-<div class="table-scroll"><table>
-<caption>Planned verdicts. "Unverified" findings are labelled as such in the output.</caption>
-<thead><tr><th scope="col">Tool version is…</th><th scope="col">Unknown key</th><th scope="col">Key needs a later version</th><th scope="col">Key removed</th></tr></thead>
-<tbody>
-<tr><th scope="row">Inside the verified range</th><td>error</td><td>error</td><td>error</td></tr>
-<tr><th scope="row">Newer than the range</th><td>warning, unverified</td><td>n/a</td><td>error</td></tr>
-<tr><th scope="row">Older than the range</th><td>warning, unverified</td><td>error</td><td>n/a</td></tr>
-<tr><th scope="row">Unknown</th><td>error, assumed version</td><td>n/a</td><td>n/a</td></tr>
-</tbody></table></div>
-<p>Wrong types and bad enum values weaken the same way. This is law L3 below, and one of the kernel's claims.</p>
-</section>
-
-<section>
-<h2 id="laws">The eight laws<a class="anchor" href="#laws" aria-label="Link to this section">#</a></h2>
-<p>These are the rules that keep a linter trusted. The plan is to run each as a test over every pack.</p>
-<div class="table-scroll"><table>
-<thead><tr><th scope="col">Law</th><th scope="col">Statement</th></tr></thead>
-<tbody>
-<tr><th scope="row">L1</th><td>A file no pack matches produces no diagnostic and does not change the exit status.</td></tr>
-<tr><th scope="row">L2</th><td>Content under a free-form node produces no diagnostic, whatever it contains.</td></tr>
-<tr><th scope="row">L3</th><td>A tool version outside the verified range, or unknown, never raises a severity and never fails a run by itself.</td></tr>
-<tr><th scope="row">L4</th><td>For the same files, packs, versions and flags, the output is byte-identical.</td></tr>
-<tr><th scope="row">L5</th><td><code>check</code> performs no network access and writes nothing.</td></tr>
-<tr><th scope="row">L6</th><td>No input makes the process exit 0 without having checked what it says it checked; an internal error is exit 2.</td></tr>
-<tr><th scope="row">L7</th><td>The value of a key marked secret never appears in output; its line is redacted in snippets.</td></tr>
-<tr><th scope="row">L8</th><td>Every span lies inside its file, and the primary span is the smallest node the finding is about.</td></tr>
-</tbody></table></div>
-<p>A false positive reported by a user is closed only together with a test fixture that reproduces it.</p>
-</section>
-
-<section>
-<h2 id="kernel">The Lean kernel<a class="anchor" href="#kernel" aria-label="Link to this section">#</a></h2>
-<p>The order of work is <strong>Lean first</strong>: each claim is stated and proved in Lean 4, and only then is the Rust that implements it written, translated and checked against that proof with the Tauten toolchain. Candidate claims:</p>
-<div class="table-scroll"><table>
-<caption>Candidate claim families. IDs are provisional. None is proved yet.</caption>
-<thead><tr><th scope="col">Area</th><th scope="col">What is claimed</th><th scope="col">State</th></tr></thead>
-<tbody>
-<tr><th scope="row">Position</th><td>Byte offset to line and column is total and monotone, round-trips on scalar boundaries, in three column units (bytes, scalars, UTF-16 for LSP).</td><td><span class="badge">planned</span></td></tr>
-<tr><th scope="row">Version</th><td>Version comparison is a total preorder; <code>v25.7</code> equals <code>25.7</code>.</td><td><span class="badge">planned</span></td></tr>
-<tr><th scope="row">Verdict</th><td>A free node yields no finding; outside the verified range severity never exceeds warning; an unknown version never raises severity.</td><td><span class="badge">planned</span></td></tr>
-<tr><th scope="row">Severity</th><td>Precedence is command line over inline over project over pack; a syntax error is never suppressed; an unused suppression is reported.</td><td><span class="badge">planned</span></td></tr>
-<tr><th scope="row">Order</th><td>Output order depends only on file, start, end and code.</td><td><span class="badge">planned</span></td></tr>
-<tr><th scope="row">Exit</th><td>Exit 0 exactly when nothing is at or above the fail level; 2 only for "could not run".</td><td><span class="badge">planned</span></td></tr>
-<tr><th scope="row">Admission</th><td>An extra pack is admitted only if its digest matches a pin or an approval record; a refusal changes nothing.</td><td><span class="badge">planned</span></td></tr>
-</tbody></table></div>
-</section>
-
-<section>
-<h2 id="assurance">Proved, tested, assumed<a class="anchor" href="#assurance" aria-label="Link to this section">#</a></h2>
-<p>Stated plainly so the site cannot overclaim:</p>
-<ul>
-<li><strong>Proved</strong> (target): the kernel decisions above. This proves the decisions, not the linter.</li>
-<li><strong>Tested</strong>: parsers (against public conformance suites and a reference parser), pack tables (per-tool fixtures, golden output), rendering, the language server, the eight laws, fuzzing of every parser.</li>
-<li><strong>Assumed</strong>: the Rust compiler and the proof toolchain; that a pack matches the real tool, which the evidence tier says how well; and the third-party parsers.</li>
-</ul>
-<p>Today: <strong>nothing is proved or tested</strong>, because there is no code yet. This page will be updated claim by claim.</p>
-</section>
-
-<section>
-<h2 id="non-goals">Non-goals<a class="anchor" href="#non-goals" aria-label="Link to this section">#</a></h2>
-<ul>
-<li>Not a dotfile manager: it deploys nothing and writes only with an explicit <code>--fix</code>.</li>
-<li>Not a formatter.</li>
-<li>Not a linter for config written as code: shell rc files, <code>init.lua</code>, Vimscript, Nix.</li>
-<li>Not a general JSON Schema validator.</li>
-<li>Not a secrets scanner; it only promises not to print secret values.</li>
-<li>No scripting or plugin runtime in 1.0.</li>
-<li>Only user-level tool configuration, on Linux x86_64. Project-level tools, macOS and Windows are out of scope.</li>
-</ul>
+<h2 id="non-goals">Scope<a class="anchor" href="#non-goals" aria-label="Link to this section">#</a></h2>
+<p>Linux x86_64, user-level dotfiles, embedded definitions. This is not a dotfile manager, formatter, secrets scanner, or general JSON Schema validator. It does not lint shell, Lua or Nix programs. There is no pack registry before 1.0. The <a href="roadmap.html">roadmap</a> separates future interfaces from the source build you can try today.</p>
 </section>
 
 </main>
 <footer class="site-footer"><div class="wrap">
 <ul><li><a href="https://github.com/deburr-dev/deburr">Source on GitHub</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="roadmap.html">Roadmap</a></li></ul>
-<p class="small" style="margin-top:12px">deburr is pre-release software in its design phase. This site sets no cookies, loads nothing from other hosts and runs no analytics. The only script remembers your theme choice in this browser.</p>
+<p class="small" style="margin-top:12px">Available from source for Linux x86_64. No public binary release yet. This site sets no cookies, loads nothing from other hosts and runs no analytics. The only script remembers your theme choice in this browser.</p>
 </div></footer>
 </body>
 </html>

@@ -1,10 +1,12 @@
 {
- "source_commit": "77e2e0e6447c9e02ca39e648714fd6af1dab55fd",
+ "source_commit": "71f1422e5b36121f5c5a609eec51db78f7c74e8e",
  "pages": [
   "contributing.html",
   "design.html",
   "getting-started.html",
   "index.html",
-  "roadmap.html"
+  "roadmap.html",
+  "rules.html",
+  "tools.html"
  ]
 }

@@ -25,22 +25,22 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap bar">
 <a class="brand" href="index.html"><img class="logo-light" src="assets/brand/deburr-icon.svg" width="28" height="28" alt=""><img class="logo-dark" src="assets/brand/deburr-icon-dark.svg" width="28" height="28" alt="">deburr</a>
-<nav class="site-nav" aria-label="Main"><ul><li><a href="index.html">Overview</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="design.html">Design</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="contributing.html" aria-current="page">Contributing</a></li><li><a href="https://github.com/deburr-dev/deburr">GitHub</a></li></ul></nav>
 <label class="theme" hidden>Theme <select id="theme-select"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<nav class="site-nav" aria-label="Main"><ul><li><a href="index.html">Overview</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="tools.html">Tools</a></li><li><a href="rules.html">Rules</a></li><li><a href="design.html">Design</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="contributing.html" aria-current="page">Contributing</a></li><li><a href="https://github.com/deburr-dev/deburr">GitHub</a></li></ul></nav>
 </div></header>
 <main id="main" class="wrap">
 <section class="page-head">
 <p class="eyebrow">Contributing</p>
 <h1>Contributing and RFCs</h1>
 <p class="lede">deburr is early, which is the cheapest time to change its design. The most useful contributions now are objections, real config files that would trip a linter, and facts about how tools behave.</p>
-<div class="status" role="note"><span class="badge now">Pre-release · M0</span><p>This page describes the intended process. The repository's own <code>CONTRIBUTING</code> file and <code>docs/rfcs/</code> directory are authoritative once they land, at <a href="https://github.com/deburr-dev/deburr">github.com/deburr-dev/deburr</a>.</p></div>
+<p>Start with the repository’s <a href="https://github.com/deburr-dev/deburr/blob/main/CONTRIBUTING.md">contributor guide</a> and <a href="https://github.com/deburr-dev/deburr/tree/main/docs/rfcs">RFC index</a>.</p>
 </section>
 
 <section>
 <h2 id="issues">Issues<a class="anchor" href="#issues" aria-label="Link to this section">#</a></h2>
 <p>Open an issue on the <a href="https://github.com/deburr-dev/deburr/issues">repository</a>. Useful ones:</p>
 <ul>
-<li><strong>A tool's behaviour with a bad key.</strong> What did it do, which version, and how do you know? The first-wave tools are being checked in M0.</li>
+<li><strong>A tool's behaviour with a bad key.</strong> Include the tool version, a minimal input and what the tool actually reported.</li>
 <li><strong>A config that must not be flagged.</strong> A weird-but-legal file is a test case, and a false positive is treated as a bug.</li>
 <li><strong>A tool you want covered.</strong> Say where its config surface is documented or whether it publishes a schema; packs without a citable source are not accepted.</li>
 </ul>
@@ -85,7 +85,7 @@
 </main>
 <footer class="site-footer"><div class="wrap">
 <ul><li><a href="https://github.com/deburr-dev/deburr">Source on GitHub</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="roadmap.html">Roadmap</a></li></ul>
-<p class="small" style="margin-top:12px">deburr is pre-release software in its design phase. This site sets no cookies, loads nothing from other hosts and runs no analytics. The only script remembers your theme choice in this browser.</p>
+<p class="small" style="margin-top:12px">Available from source for Linux x86_64. No public binary release yet. This site sets no cookies, loads nothing from other hosts and runs no analytics. The only script remembers your theme choice in this browser.</p>
 </div></footer>
 </body>
 </html>
