@@ -33,13 +33,13 @@
 <p class="eyebrow">Offline TOML checker · Linux x86_64</p>
 <h1>Take the burrs off <span class="u">your config</span>.</h1>
 <p class="lede">Catch a misspelled Helix setting before you restart the editor. <strong>deburr</strong> checks user dotfiles for Helix, Starship, atuin, tuicr and strop. Give it the tool version and it checks the settings against that release.</p>
-<div class="status" role="note"><span class="badge now">Source build</span><p>The five-pack checker is <a href="https://github.com/deburr-dev/deburr/pull/80">merged</a>. There is no public binary release yet.</p></div>
+<div class="status" role="note"><span class="badge now">Source build</span><p>Check live files, a home-shaped repository or a <a href="getting-started.html#gripsack">Gripsack deployment plan</a>. No public binary release yet.</p></div>
 <div class="cta"><a class="btn primary" href="getting-started.html">Try it from source</a><a class="btn" href="tools.html">Find your config</a></div>
 </section>
 
 <section>
 <h2 id="example">One missing letter<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
-<p>In a dotfiles repository with a <code>home/</code> tree, the destination path tells deburr which definition to use. This excerpt is actual human output for the <a href="https://github.com/deburr-dev/deburr/tree/dd51ac39ee15a300d9fd257e0f748b33db9d3567/packs/helix/fixtures/typo-key">two-line Helix fixture</a>.</p>
+<p>In a dotfiles repository with a <code>home/</code> tree, the destination path tells deburr which definition to use. This excerpt is actual human output for the <a href="https://github.com/deburr-dev/deburr/tree/833e73576aae4e8b32548c03086091c2ccd0d287/packs/helix/fixtures/typo-key">two-line Helix fixture</a>.</p>
 <div class="panel"><pre tabindex="0" aria-label="Helix typo diagnostic"><code><span class="d-mut">$</span> deburr check --layout home=home --tool-version helix=25.07.1 home
 <span class="d-err">error[DBR-K001]</span>: unknown key `scrollof` in [editor]
  <span class="d-lab">--&gt;</span> home/.config/helix/config.toml:2:1

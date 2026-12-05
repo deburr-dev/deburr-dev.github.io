@@ -37,8 +37,8 @@
 
 <section>
 <h2 id="v0-1">Available from source<a class="anchor" href="#v0-1" aria-label="Link to this section">#</a></h2>
-<p><a href="https://github.com/deburr-dev/deburr/pull/80">PR #80</a> merged the checker. This site describes <a href="https://github.com/deburr-dev/deburr/tree/dd51ac39ee15a300d9fd257e0f748b33db9d3567">dd51ac39</a>: TOML parsing, five <a href="tools.html">embedded packs</a>, <code>check</code>, <code>explain</code> and <code>packs list</code>. The human and JSON outputs report findings against live paths or a home-shaped subtree. Explicit tool versions already affect verdicts.</p>
-<p>There is no public release tag or binary to install. Under the <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/docs/RELEASING.md">release policy</a>, a passing local gate does not replace shared Buildbot qualification of the exact commit. The owner tags and publishes after qualification; the installer then needs a public asset and checksum. Until then, <a href="getting-started.html#install">build from source</a>.</p>
+<p>The <a href="https://github.com/deburr-dev/deburr/tree/833e73576aae4e8b32548c03086091c2ccd0d287">pinned source</a> includes five <a href="tools.html">embedded TOML definitions</a>, <code>check</code>, <code>explain</code> and <code>packs list</code>. Get human or JSON findings from live files, a home-shaped subtree, or a <a href="getting-started.html#gripsack">Gripsack 1.0 deployment plan</a>. Supply a tool version to account for what its definition has verified.</p>
+<p>There is no public release tag or binary to install. Under the <a href="https://github.com/deburr-dev/deburr/blob/833e73576aae4e8b32548c03086091c2ccd0d287/docs/RELEASING.md">release policy</a>, a passing local gate does not replace shared Buildbot qualification of the exact commit. The owner tags and publishes after qualification; the installer then needs a public asset and checksum. Until then, <a href="getting-started.html#install">build from source</a>.</p>
 </section>
 
 <section>
@@ -52,7 +52,6 @@
 <tr><th scope="row">0.5</th><td>Language-server integration and applying fixes. Today's diagnostic suggestions never edit a file.</td></tr>
 <tr><th scope="row">0.6–1.0</th><td>Broader upstream checks and corpus coverage, parser hardening, and eventually frozen public contracts.</td></tr>
 </tbody></table></div>
-<p>Gripsack's ability to launch a pinned program is separate from checking a layered workspace. The <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/docs/rfcs/2026-12-05-gripsack-workspaces.md">plan-consumer RFC</a> is a draft. This source build does not read a Gripsack plan or lock, run deployment hooks, or determine which overlay wins.</p>
 </section>
 
 </main>
