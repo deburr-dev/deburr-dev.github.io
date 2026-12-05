@@ -101,6 +101,7 @@ def build(out):
         shutil.rmtree(out)
     shutil.copytree(SRC / "assets", out / "assets")
     shutil.copytree(ROOT / "assets" / "brand", out / "assets" / "brand")
+    shutil.copyfile(ROOT / "install.sh", out / "install.sh")
     for f in ("og.png", "favicon.svg", "favicon-32.png", "apple-touch-icon.png"):
         shutil.copy(ROOT / "assets" / f, out / "assets" / f)
     names = []
