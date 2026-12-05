@@ -56,28 +56,28 @@
 
 <section>
 <h2 id="assurance">Proved, tested, not guaranteed<a class="anchor" href="#assurance" aria-label="Link to this section">#</a></h2>
-<p>The <a href="https://github.com/deburr-dev/deburr/blob/833e73576aae4e8b32548c03086091c2ccd0d287/docs/spec/kernel.md#claims">kernel claim table</a> names individual theorems and their Rust counterparts. It is a record of claims about <strong>Lean definitions</strong>, not a proof of the executable.</p>
+<p>The <a href="https://github.com/deburr-dev/deburr/blob/4ddeeb9eac33cb9b4e90db4fd853282c2b69e931/docs/spec/kernel.md#claims">kernel claim table</a> names individual theorems and their Rust counterparts. It is a record of claims about <strong>Lean definitions</strong>, not a proof of the executable.</p>
 <ul>
 <li><strong>Proved in Lean:</strong> position bounds and byte-offset round trips; span and version ordering; verdict and severity decisions; suppression, exit status and finding order; pack admission and selection; and nearest-key suggestions, including tie-breaking. An admission theorem does not mean this CLI loads local packs.</li>
-<li><strong>Tested in Rust:</strong> the gate regenerates vectors from Lean and replays them against the Rust mirror. Mutation checks test whether those comparisons catch changes. There is no extraction proof that the Rust functions implement the definitions. Some byte-level details, including digest and message ordering, are linked by tests, not theorems. See the <a href="https://github.com/deburr-dev/deburr/blob/833e73576aae4e8b32548c03086091c2ccd0d287/proofs/README.md">proof guide</a>.</li>
-<li><strong>Outside the proof:</strong> TOML parsing, discovery, pack accuracy and rendering. The <a href="https://github.com/deburr-dev/deburr/blob/833e73576aae4e8b32548c03086091c2ccd0d287/e2e/pack_fixtures.py">end-to-end fixture runner</a> compares actual reports with expected output. Fixtures catch regressions; they cannot guarantee an upstream tool accepts every file deburr considers clean.</li>
+<li><strong>Tested in Rust:</strong> the gate regenerates vectors from Lean and replays them against the Rust mirror. Mutation checks test whether those comparisons catch changes. There is no extraction proof that the Rust functions implement the definitions. Some byte-level details, including digest and message ordering, are linked by tests, not theorems. See the <a href="https://github.com/deburr-dev/deburr/blob/4ddeeb9eac33cb9b4e90db4fd853282c2b69e931/proofs/README.md">proof guide</a>.</li>
+<li><strong>Outside the proof:</strong> TOML parsing, discovery, pack accuracy and rendering. The <a href="https://github.com/deburr-dev/deburr/blob/4ddeeb9eac33cb9b4e90db4fd853282c2b69e931/e2e/pack_fixtures.py">end-to-end fixture runner</a> compares actual reports with expected output. Fixtures catch regressions; they cannot guarantee an upstream tool accepts every file deburr considers clean.</li>
 </ul>
 </section>
 
 <section>
 <h2 id="laws">What the eight laws guard<a class="anchor" href="#laws" aria-label="Link to this section">#</a></h2>
-<p>The laws cover unmatched files (L1), free-form content (L2), version standing (L3), deterministic output (L4), offline and read-only checks (L5), incomplete runs (L6), secret values in output (L7), and source spans (L8). The <a href="https://github.com/deburr-dev/deburr/blob/833e73576aae4e8b32548c03086091c2ccd0d287/laws/pack_laws.py">binary law runner</a> exercises L1, L2, L3, L4, L6 and L8. Not all eight are end-to-end theorems.</p>
+<p>The laws cover unmatched files (L1), free-form content (L2), version standing (L3), deterministic output (L4), offline and read-only checks (L5), incomplete runs (L6), secret values in output (L7), and source spans (L8). The <a href="https://github.com/deburr-dev/deburr/blob/4ddeeb9eac33cb9b4e90db4fd853282c2b69e931/laws/pack_laws.py">binary law runner</a> exercises L1, L2, L3, L4, L6 and L8. Not all eight are end-to-end theorems.</p>
 </section>
 
 <section>
 <h2 id="non-goals">Scope<a class="anchor" href="#non-goals" aria-label="Link to this section">#</a></h2>
-<p>Linux x86_64, user-level dotfiles, embedded definitions. This is not a dotfile manager, formatter, secrets scanner, or general JSON Schema validator. It does not lint shell, Lua or Nix programs. There is no pack registry before 1.0. The <a href="roadmap.html">roadmap</a> separates future interfaces from the source build you can try today.</p>
+<p>Linux x86_64, user-level dotfiles, embedded definitions. This is not a dotfile manager, formatter, secrets scanner, or general JSON Schema validator. It does not lint shell, Lua or Nix programs. There is no pack registry before 1.0. See the <a href="roadmap.html">roadmap</a> for planned interfaces.</p>
 </section>
 
 </main>
 <footer class="site-footer"><div class="wrap">
 <ul><li><a href="https://github.com/deburr-dev/deburr">Source on GitHub</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="roadmap.html">Roadmap</a></li></ul>
-<p class="small" style="margin-top:12px">Available from source for Linux x86_64. No public binary release yet. This site sets no cookies, loads nothing from other hosts and runs no analytics. The only script remembers your theme choice in this browser.</p>
+<p class="small" style="margin-top:12px"><a href="getting-started.html#install">Install deburr for Linux x86_64.</a> This site sets no cookies, loads nothing from other hosts and runs no analytics. The only script remembers your theme choice in this browser.</p>
 </div></footer>
 </body>
 </html>

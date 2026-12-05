@@ -19,8 +19,8 @@ EOF
 
 main() {
     # Set only after uploading and verifying a qualified release (docs/RELEASING.md).
-    published_version=''
-    version=${DEBURR_VERSION-$published_version}
+    published_version='0.1.0'
+    version=${DEBURR_VERSION:-$published_version}
     prefix=${DEBURR_INSTALL_DIR:-${HOME:+$HOME/.local/bin}}
     base=${DEBURR_DOWNLOAD_BASE:-https://github.com/deburr-dev/deburr/releases/download}
     dry_run=no
@@ -36,7 +36,6 @@ main() {
     done
     platform=$(uname -s)-$(uname -m)
     [ "$platform" = Linux-x86_64 ] || die "unsupported platform: $platform (requires Linux x86_64)"
-    [ -n "$version" ] || die 'no qualified binary release is published yet; see https://github.com/deburr-dev/deburr/releases'
     version=${version#v}
     case "$version" in ''|*[!0-9.]*) die 'expected a numeric X.Y.Z release' ;; esac
     printf '%s\n' "$version" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' || die 'expected a numeric X.Y.Z release'
