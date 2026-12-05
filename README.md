@@ -1,8 +1,9 @@
 # deburr-dev.github.io
 
-Source of the website for [deburr](https://github.com/deburr-dev/deburr), a planned
-offline, version-aware linter for user dotfiles. Live at https://deburr-dev.github.io.
-The project is pre-release; the site says so.
+Source of the website for [deburr](https://github.com/deburr-dev/deburr), an offline
+TOML checker for user dotfiles on Linux x86_64. There is no public binary release.
+If Pages is unavailable, follow the [source build instructions](https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/README.md#try-it-from-source).
+The [raw HTTPS installer source](https://raw.githubusercontent.com/deburr-dev/deburr-dev.github.io/77e2e0e6447c9e02ca39e648714fd6af1dab55fd/install.sh) is for inspection; no release is selected by default.
 
 ## Build and preview
 
@@ -15,6 +16,21 @@ $ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 The checks cover internal links and anchors, one h1 per page, alt text, no third-party
 requests, a size budget and WCAG contrast of the palette.
+
+## Refresh the checker reference
+
+The normal build reads the checked-in pages, not a sibling repository or a network
+service. To regenerate `website/pages/{rules,tools}.html`, pass the path to a local
+deburr Git repository containing the pinned product commit:
+
+```sh
+python3 scripts/refresh_catalog.py /path/to/deburr
+python3 website/build.py --check
+```
+
+The generator reads committed blobs, never the checkout's working files. When
+updating `PRODUCT`, review the pinned source links, examples and proof boundary
+on the authored pages as well.
 
 ## Publish
 

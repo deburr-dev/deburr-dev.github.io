@@ -1,103 +1,35 @@
 title: deburr: take the burrs off your config
-description: deburr is a planned offline linter for user dotfiles (helix, starship, atuin, tuicr and more). It reports exact spanned diagnostics and is version-aware about the tool installed on your machine. Pre-release.
+description: Check TOML dotfiles for five tools against embedded definitions. Available from source for Linux x86_64; no public binary release yet.
 
 <section class="hero">
-<p class="eyebrow">A linter for dotfiles · Rust · Lean-first</p>
+<p class="eyebrow">Offline TOML checker · Linux x86_64</p>
 <h1>Take the burrs off <span class="u">your config</span>.</h1>
-<p class="lede"><strong>deburr</strong> will check the config files in your home directory (Helix, Starship, atuin, tuicr and more) against the <strong>version of each tool you actually run</strong>, and point at the exact bytes that are wrong. Offline. One static binary. Linux x86_64.</p>
-<div class="status" role="note"><span class="badge now">Pre-release · M0</span>
-<p><strong>Nothing to install yet.</strong> The TOML parser and decision kernel are on main; packs and the end-user checker are still in development. The example below is a mock-up.</p></div>
-<div class="cta"><a class="btn primary" href="design.html">Read the design</a><a class="btn" href="roadmap.html">See the roadmap</a><a class="btn" href="https://github.com/deburr-dev/deburr">Source on GitHub</a></div>
+<p class="lede">Catch a misspelled Helix setting before you restart the editor. <strong>deburr</strong> checks user dotfiles for Helix, Starship, atuin, tuicr and strop. Give it the tool version and it checks the settings against that release.</p>
+<div class="status" role="note"><span class="badge now">Source build</span><p>The five-pack checker is <a href="https://github.com/deburr-dev/deburr/pull/80">merged</a>. There is no public binary release yet.</p></div>
+<div class="cta"><a class="btn primary" href="getting-started.html">Try it from source</a><a class="btn" href="tools.html">Find your config</a></div>
 </section>
 
 <section>
-<h2 id="example">What a finding will look like</h2>
-<p class="cap">Mock-up from the design, not the output of a released program. Spans, codes and wording are not final.</p>
-<div class="panel"><pre tabindex="0" aria-label="Example deburr output: an unknown key error with a suggested fix, and a version warning"><code><span class="d-mut">$</span> deburr check ~/.config
+<h2 id="example">One missing letter</h2>
+<p>In a dotfiles repository with a <code>home/</code> tree, the destination path tells deburr which definition to use. This excerpt is actual human output for the <a href="https://github.com/deburr-dev/deburr/tree/dd51ac39ee15a300d9fd257e0f748b33db9d3567/packs/helix/fixtures/typo-key">two-line Helix fixture</a>.</p>
+<div class="panel"><pre tabindex="0" aria-label="Helix typo diagnostic"><code><span class="d-mut">$</span> deburr check --layout home=home --tool-version helix=25.07.1 home
 <span class="d-err">error[DBR-K001]</span>: unknown key `scrollof` in [editor]
- <span class="d-lab">--&gt;</span> ~/.config/helix/config.toml:4:1
-  <span class="d-lab">|</span>
-<span class="d-lab">4 |</span> scrollof = 5
-  <span class="d-lab">|</span> <span class="d-span">^^^^^^^^</span> not a helix 25.07 key
-  <span class="d-lab">|</span>
-  <span class="d-lab">=</span> help: did you mean `scrolloff`?
-  <span class="d-lab">=</span> note: helix 25.07 (probed: hx --version) · pack helix r14, verified 24.03–25.07
-
-<span class="d-warn">warning[DBR-D002]</span>: `editor.inline-diagnostics` needs helix 25.01; this machine has 24.07
- <span class="d-lab">--&gt;</span> ~/.config/helix/config.toml:9:1</code></pre></div>
-<p>Every finding carries the file, the exact byte range (shown as line and column), a stable code, the tool version it was judged against and where that version came from, and a fix when there is one. The same finding is available as JSON with byte offsets, so an editor, a CI annotator or a coding agent can act on it without parsing text.</p>
+ <span class="d-lab">--&gt;</span> home/.config/helix/config.toml:2:1
+  |
+2 | scrollof = 5
+  | <span class="d-span">^^^^^^^^</span>
+  |
+  = note: helix 25.07.1 (caller)
+  = help: did you mean `scrolloff`?</code></pre></div>
+<p>For CI, request JSON instead: the same key occupies bytes <code>[9, 17)</code> in the original file. The replacement is a suggestion, not an edit. <a href="getting-started.html#first-run">Reproduce this result</a> or <a href="rules.html#K001">look up DBR-K001</a>.</p>
 </section>
 
 <section>
-<h2 id="why">Why a config file needs a linter</h2>
-<p>A tool's config file is a program nobody checks. What happens to a mistyped key depends on the tool, and each outcome is bad in its own way:</p>
-<div class="table-scroll"><table>
-<caption>Observed with one misspelled setting per tool in an isolated config. Behaviour can differ by release, command and section.</caption>
-<thead><tr><th scope="col">The tool…</th><th scope="col">Example</th><th scope="col">You experience</th></tr></thead>
-<tbody>
-<tr><th scope="row">warns and uses a fallback</th><td>atuin 18.25.1</td><td>A mistyped search mode falls back to fuzzy. Its explicit config check exits with an error.</td></tr>
-<tr><th scope="row">warns at prompt time</th><td>Starship 1.27.0</td><td>A mistyped success symbol produces a warning and the default glyph.</td></tr>
-<tr><th scope="row">rejects the config</th><td>Helix 25.07.1</td><td>A mistyped status-line mode prompts you to continue with defaults.</td></tr>
-</tbody></table></div>
-<p>The second axis is time. Keys are added, renamed and removed between tool versions, and a dotfiles repository gets applied to machines running different versions. So "valid" is a function of the file, the tool <em>and the tool's version</em>, not of the file alone.</p>
-</section>
-
-<section>
-<h2 id="difference">What it sets out to do differently</h2>
-<p>These are goals for the design, not claims about other tools or about software that exists yet.</p>
+<h2 id="status">What is available</h2>
 <div class="grid">
-<div class="card"><h3>Knows the tool and its version</h3><p>Every key carries the versions it exists in, and the verdict says which tool version it was judged against and where that version came from.</p></div>
-<div class="card"><h3>Closed-world for known tools</h3><p>An unknown key in a known tool's file is a finding. Free-form sections are declared, and a file no pack matches is skipped silently.</p></div>
-<div class="card"><h3>Offline by construction</h3><p><code>check</code> has no network access. Definitions are embedded in the binary.</p></div>
-<div class="card"><h3>Honest about stale data</h3><p>A tool version the pack was not verified against can lower a finding's severity, never raise it.</p></div>
+<div class="card"><h3>Embedded definitions</h3><p>Only matched paths are checked. Free-form settings do not produce key or type findings. <a href="tools.html">See paths, verified versions and sources.</a></p></div>
+<div class="card"><h3>Read-only checking</h3><p><code>check</code> reads local files. It does not fetch a schema, run a tool to learn its version, or write a fix.</p></div>
+<div class="card"><h3>Terminal and JSON</h3><p>Read the line and column in the terminal, or consume a versioned report with byte spans and explicit exit status. <a href="getting-started.html#json">Use the JSON contract.</a></p></div>
 </div>
-<p>Schema languages such as JSON Schema are an <em>import</em> format for building definitions in CI, not the engine's model.</p>
-</section>
-
-<section>
-<h2 id="promises">What it is designed to promise</h2>
-<p>A linter that cries wolf gets uninstalled. The design states eight laws that are meant to run as tests against every definition pack. Three of them:</p>
-<div class="grid">
-<div class="card"><h3>No false alarms from old data</h3><p>A tool version outside what a pack was verified against, or an unknown version, never raises a severity and never fails a run by itself.</p></div>
-<div class="card"><h3>Silent where it knows nothing</h3><p>A file no pack matches produces no diagnostic. Free-form sections such as keymaps produce none either.</p></div>
-<div class="card"><h3>Same input, same bytes</h3><p>Findings are ordered deterministically, offline, and nothing is written unless you pass <code>--fix</code>.</p></div>
-</div>
-<p><a href="design.html#laws">All eight laws</a>, and what is proved in Lean versus tested, are on the <a href="design.html">design page</a>.</p>
-</section>
-
-<section>
-<h2 id="surfaces">Three surfaces, one engine</h2>
-<div class="grid">
-<div class="card"><h3>CLI</h3><p><code>deburr check</code>, <code>explain</code>, <code>packs</code>. For your terminal, pre-commit and CI.</p></div>
-<div class="card"><h3>Language server</h3><p><code>deburr lsp</code>: diagnostics, hover, completion and quick fixes while you type. Planned for 0.5.</p></div>
-<div class="card"><h3>JSON contract</h3><p>Stable output with byte spans, for other programs to render or act on.</p></div>
-</div>
-<p>Definitions ("packs") are data, versioned per key, and <strong>embedded in the binary</strong>. There is no pack registry before 1.0 and no run-time contact with upstream. Extra packs you write yourself are loaded from disk only when you pin their sha256 or approve them explicitly.</p>
-</section>
-
-<section>
-<h2 id="proof">Lean first</h2>
-<p>The decision kernel covers positions, version ordering, verdicts, suppression, finding order, pack admission and exit status. The <a href="https://github.com/deburr-dev/deburr/blob/main/docs/spec/kernel.md">claim table</a> names the Lean proofs and the Rust functions tested against their vectors. Those proofs do not cover the TOML parser or a future end-to-end checker.</p>
-</section>
-
-<section>
-<h2 id="status">Status and roadmap</h2>
-<p>Pre-release. Milestone M0 is the design spike; there are no numbered releases yet. Platform scope is decided: <strong>Linux x86_64 only</strong>, and <strong>user-level dotfiles only</strong>.</p>
-<div class="table-scroll"><table>
-<caption>Milestones in order. No dates are promised.</caption>
-<thead><tr><th scope="col">Milestone</th><th scope="col">Goal</th><th scope="col">State</th></tr></thead>
-<tbody>
-<tr><th scope="row">M0</th><td>Settle the design questions that code can settle</td><td><span class="badge now">in progress</span></td></tr>
-<tr><th scope="row">0.1.0</th><td>TOML, five tools, exact spans</td><td><span class="badge now">in progress</span></td></tr>
-<tr><th scope="row">0.2.0</th><td>Version-aware verdicts</td><td><span class="badge">planned</span></td></tr>
-<tr><th scope="row">0.3.0</th><td>YAML, RON and argument-file formats; SARIF, pre-commit</td><td><span class="badge">planned</span></td></tr>
-<tr><th scope="row">0.4.0</th><td>Local extra packs, pinned or approved</td><td><span class="badge">planned</span></td></tr>
-<tr><th scope="row">0.5.0</th><td>Language server, <code>--fix</code></td><td><span class="badge">planned</span></td></tr>
-</tbody></table></div>
-<p><a href="roadmap.html">The full roadmap</a> has the rest and what each milestone leaves out.</p>
-</section>
-
-<section>
-<h2 id="install">Install</h2>
-<p><span class="badge">not released</span> The first download will be a static Linux x86_64 binary on GitHub Releases with a SHA-256 checksum. <a href="getting-started.html#install">Installation instructions</a> cover the user-local curl installer. No binary is published yet.</p>
+<p>The <a href="design.html#assurance">assurance record</a> distinguishes proofs about Lean decisions from tests of the Rust checker. Other formats, local pack loading and an editor server are <a href="roadmap.html">planned</a>, not commands in this snapshot.</p>
 </section>

@@ -1,62 +1,55 @@
 title: Getting started
-description: deburr has no release yet. This page shows the planned first commands and how to follow progress.
+description: Build deburr from a pinned source revision and check a two-line Helix config, in the terminal or as JSON.
 
 <section class="page-head">
-<p class="eyebrow">Getting started</p>
-<h1>Getting started</h1>
-<p class="lede">There is nothing to install yet, so there is nothing to get started with. This page is a placeholder that shows where 0.1.0 is aiming, so you can judge whether the design fits your files.</p>
-<div class="status" role="note"><span class="badge now">Pre-release · M0</span><p>Commands below are <strong>planned</strong> and subject to the CLI RFC. Do not copy them into scripts.</p></div>
+<p class="eyebrow">Getting started · Linux x86_64</p>
+<h1>Run your first check</h1>
+<p class="lede">Build the checker, give it a file in a path it recognizes, and see which bytes it flags. No editor plugin, tool-version probe or pack download is needed.</p>
 </section>
 
 <section>
-<h2 id="install">Install</h2>
-<p><span class="badge">not released</span> No binary release is published yet. The <a href="install.sh">installer script</a> is available for inspection. After a qualified release, the command below will install its static Linux x86_64 binary in <code>~/.local/bin</code>, checking the published SHA-256 before replacing anything. No sudo, shell-profile edits or package manager are needed.</p>
-<div class="panel"><pre tabindex="0"><code>curl -fsSL https://deburr-dev.github.io/install.sh | sh</code></pre></div>
-<p>To inspect before running, download the script to a file and run <code>sh install.sh --help</code>. Use <code>--prefix DIR</code> for another binary directory. If Gripsack manages your tools, pin the release in Gripsack instead; do not replace its links.</p>
+<h2 id="install">Build from source</h2>
+<p><strong>No public binary release yet.</strong> Use Linux x86_64 with Git, a native Rust build environment and rustup for the <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/rust-toolchain.toml">pinned toolchain</a>. A first build may download dependencies; running <code>check</code> does not.</p>
+<div class="panel"><pre tabindex="0"><code>git clone https://github.com/deburr-dev/deburr.git
+cd deburr
+git checkout --detach dd51ac39ee15a300d9fd257e0f748b33db9d3567
+cargo build --locked --release -p deburr
+checker="$PWD/target/release/deburr"
+"$checker" packs list</code></pre></div>
+<p>The list shows each embedded definition's revision, compiled digest, evidence and verified range. No installation or change to <code>PATH</code> is needed. For your live files, run <code>"$checker" check "$HOME/.config/helix"</code>.</p>
 </section>
 
 <section>
-<h2 id="first-run">The first run (planned)</h2>
-<div class="panel"><pre tabindex="0"><code><span class="d-mut"># check everything deburr has a pack for under ~/.config</span>
-deburr check ~/.config
-
-<span class="d-mut"># explain a code from the output</span>
-deburr explain DBR-K001
-
-<span class="d-mut"># judge against a specific tool version instead of probing the installed one</span>
-deburr check --tool-version helix=25.07 ~/.config/helix
-
-<span class="d-mut"># never run a tool to read its version (this is also the default under CI=true)</span>
-deburr check --no-probe ~/.config
-
-<span class="d-mut"># machine-readable output with byte spans</span>
-deburr check --format json ~/.config
-
-<span class="d-mut"># list the packs built into this binary</span>
-deburr packs list</code></pre></div>
-<p>Files that no pack matches are skipped silently. Exit status is planned as 0 when nothing at or above the fail level was found, 1 when something was, and 2 only when the run could not complete.</p>
+<h2 id="first-run">Check a disposable example</h2>
+<p>From the same shell, make a scratch directory instead of changing your real config. <code>home=home</code> means paths under this directory’s <code>home/</code> mirror their installed destinations.</p>
+<div class="panel"><pre tabindex="0"><code>demo=$(mktemp -d)
+cd "$demo"
+mkdir -p home/.config/helix
+printf '[editor]\nscrollof = 5\n' &gt; home/.config/helix/config.toml
+"$checker" check --layout home=home --tool-version helix=25.07.1 home</code></pre></div>
+<p>The command exits <strong>1</strong> and reports <a href="index.html#example">the typo on line 2</a>. Look up the code without checking the file again:</p>
+<div class="panel"><pre tabindex="0"><code><span class="d-mut">$</span> "$checker" explain DBR-K001
+DBR-K001 (unknown-key)
+The selected definition has no such key in this closed table. Check the spelling or the version of the tool. Free-form tables are not checked.</code></pre></div>
+<p>Replace <code>scrollof</code> with <code>scrolloff</code> in the scratch file and run the same check to get a clean result. Unmatched files are skipped; a directory full of unrelated TOML is not evidence that its settings were validated.</p>
 </section>
 
 <section>
-<h2 id="first-tools">What 0.1.0 is planned to cover</h2>
-<p>TOML only, for five tools that are commonly hand-edited and differ in how they react to a mistake: Helix, Starship, atuin, tuicr and strop. yazi follows in 0.2.0; lazygit, gh-dash, gitui, bat, Claude Code settings and oh-my-posh arrive with 0.3.0, when the YAML, JSON, RON and argument-file parsers do. First-party packs are the author's own tools, so other tools start as community packs. See the <a href="roadmap.html">roadmap</a>.</p>
+<h2 id="json">Use the JSON contract</h2>
+<p>Before correcting the typo, run either command below from the scratch directory. Both write a <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/schema/diagnostics-v1.json">deburr.diagnostics/v1</a> report to standard output. Its first diagnostic has code <code>DBR-K001</code>, start <code>9</code> and end <code>17</code> (exclusive). The report also identifies the pack and how the version was supplied.</p>
+<div class="panel"><pre tabindex="0"><code>"$checker" check --format json --layout home=home --tool-version helix=25.07.1 home
+
+printf '%s\n' '{"schema":"deburr.request/v1","paths":["home"],"layout":{"home":"home"},"tool_versions":{"helix":"25.07.1"}}' |
+  "$checker" check --request - --format json</code></pre></div>
+<p><a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/schema/request-v1.json">Request v1</a> accepts explicit paths on stdin. A completed check exits <strong>0</strong> below the failure threshold or <strong>1</strong> at or above it (default: error). <strong>2</strong> means the run could not complete; never interpret missing output as a clean file.</p>
 </section>
 
 <section>
-<h2 id="version-sources">How the tool version is chosen (planned)</h2>
-<ol>
-<li>Given on the command line: <code>--tool-version helix=25.07</code>.</li>
-<li>Declared in a <code>deburr.toml</code> next to your dotfiles.</li>
-<li>Probed: the tool's own version command, only by a name its pack declares, with a timeout and an output cap. On by default interactively; off in CI and with <code>--no-probe</code>.</li>
-<li>Unknown: checked as the newest version the pack verified, and the output says the version was assumed.</li>
-</ol>
-<p>Whichever is used is printed with the finding. Probing is on by default for interactive use, and off under <code>CI=true</code>, with <code>--no-probe</code>, and with <code>--locked</code>.</p>
-</section>
-
-<section>
-<h2 id="follow">Follow along</h2>
-<ul>
-<li>Source and issues: <a href="https://github.com/deburr-dev/deburr">github.com/deburr-dev/deburr</a>.</li>
-<li>Try to break the design: <a href="contributing.html">contributing</a> explains how a proposal or an RFC works.</li>
-</ul>
+<h2 id="installer">What about the curl installer?</h2>
+<p>The <a href="install.sh">installer script</a> has no published version selected. It cannot install a release by default. For inspection independently of Pages, read its <a href="https://raw.githubusercontent.com/deburr-dev/deburr-dev.github.io/77e2e0e6447c9e02ca39e648714fd6af1dab55fd/install.sh">raw HTTPS source</a>. Until the first qualified binary and SHA-256 sidecar are published, use the source build above or the <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/README.md#try-it-from-source">source-only instructions on GitHub</a>.</p>
+<p>To inspect a local copy in the scratch directory without executing an installer:</p>
+<div class="panel"><pre tabindex="0"><code>curl -fsSL -o install.sh \
+  https://raw.githubusercontent.com/deburr-dev/deburr-dev.github.io/77e2e0e6447c9e02ca39e648714fd6af1dab55fd/install.sh
+less install.sh</code></pre></div>
+<p>After publication the installer is intended to verify the downloaded archive against its checksum and install into <code>~/.local/bin</code> without sudo. That checksum verifies integrity, not publisher identity; releases before 1.0 are unsigned.</p>
 </section>

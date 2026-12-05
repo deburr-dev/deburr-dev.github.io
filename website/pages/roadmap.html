@@ -1,47 +1,28 @@
-title: Roadmap
-description: The deburr roadmap by milestone, with owner decisions that fix the scope: Linux x86_64 only, user-level dotfiles only, packs embedded, no pack registry before 1.0.
+title: Status and roadmap
+description: What is available from the pinned deburr source tree, what still needs release qualification, and which features remain planned.
 
 <section class="page-head">
-<p class="eyebrow">Roadmap</p>
-<h1>Roadmap</h1>
-<p class="lede">Milestones are release goals, not dates. The decision kernel and TOML parser are on main; tool packs and the end-user checker are not yet available.</p>
-<div class="status" role="note"><span class="badge now">Pre-release</span><p>Current work: the first end-to-end TOML checks. No release exists.</p></div>
+<p class="eyebrow">Project status</p>
+<h1>Status and roadmap</h1>
+<p class="lede">You can build and run the five-tool TOML checker now. A source commit is not a binary release.</p>
 </section>
 
 <section>
-<h2 id="decisions">Decisions that fix the scope</h2>
-<ul>
-<li><strong>Linux x86_64 only.</strong> No macOS, no Windows, no other architectures planned.</li>
-<li><strong>User-level dotfiles only.</strong> The first-party tools are the author's own dotfile tools (see below); other tools can be community packs. Shell, Lua and other config written as code is out. Project-level tools (ruff, zola, mise and so on) are out.</li>
-<li><strong>First-party packs follow the owner’s tools.</strong> Helix, Starship, atuin, tuicr and strop form the first TOML release. Herdr, tuios and yazi follow. Flyline is used through Bash commands: only a standalone data config would be eligible. Zellij, Niri and KDL are not requirements through 1.0.</li>
-<li><strong>No pack registry before 1.0.</strong> Packs are embedded in the binary and change with releases. Extra local packs are trusted by a pinned sha256 or explicit user approval.</li>
-<li><strong>Lean first.</strong> Each kernel claim is proved in Lean 4 before the Rust that implements it.</li>
-</ul>
+<h2 id="v0-1">Available from source</h2>
+<p><a href="https://github.com/deburr-dev/deburr/pull/80">PR #80</a> merged the checker. This site describes <a href="https://github.com/deburr-dev/deburr/tree/dd51ac39ee15a300d9fd257e0f748b33db9d3567">dd51ac39</a>: TOML parsing, five <a href="tools.html">embedded packs</a>, <code>check</code>, <code>explain</code> and <code>packs list</code>. The human and JSON outputs report findings against live paths or a home-shaped subtree. Explicit tool versions already affect verdicts.</p>
+<p>There is no public release tag or binary to install. Under the <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/docs/RELEASING.md">release policy</a>, a passing local gate does not replace shared Buildbot qualification of the exact commit. The owner tags and publishes after qualification; the installer then needs a public asset and checksum. Until then, <a href="getting-started.html#install">build from source</a>.</p>
 </section>
 
 <section>
-<h2 id="milestones">Milestones</h2>
-<div class="table-scroll"><table class="wide">
-<thead><tr><th scope="col">Milestone</th><th scope="col">Goal and contents</th><th scope="col">Not in it</th><th scope="col">State</th></tr></thead>
-<tbody>
-<tr><th scope="row" id="m0">M0</th><td>Settle the questions code can settle: does one tree shape serve every format, are YAML parser positions precise enough, can the pack form express the old packs, do the kernel functions translate for proving, what does each first tool do with an unknown key. Output: a spike, draft RFCs, decision records.</td><td>A release</td><td><span class="badge now">in progress</span></td></tr>
-<tr><th scope="row" id="v0-1">0.1.0</th><td>A useful TOML linter for five tools (Helix, Starship, atuin, tuicr, strop) with exact byte spans. The parser is on main; text and JSON output, embedded packs, <code>check</code>, <code>explain</code> and <code>packs list</code> are still planned.</td><td>Version probing; language server</td><td><span class="badge now">in progress</span></td></tr>
-<tr><th scope="row" id="v0-2">0.2.0</th><td>Herdr, tuios and yazi definitions. Version-aware verdicts, version resolution, a JSON Schema importer and an upstream watcher. Investigate whether Flyline has an eligible data config.</td><td>New formats</td><td><span class="badge">planned</span></td></tr>
-<tr><th scope="row" id="v0-3">0.3.0</th><td>More formats, for the first-party tools that need them: YAML (lazygit, gh-dash), RON (gitui) and an argument-file parser (bat). JSON and JSONC. Layouts for live files, a home directory, chezmoi and stow. Inline suppressions with reasons. SARIF and GitHub annotations, a pre-commit hook.</td><td>KDL</td><td><span class="badge">planned</span></td></tr>
-<tr><th scope="row" id="v0-4">0.4.0</th><td>Local extra packs: a compiled pack format, loading packs from disk, trust by pinned sha256 or explicit approval, a locked mode for CI.</td><td>A registry, signing keys, any network fetch of packs</td><td><span class="badge">planned</span></td></tr>
-<tr><th scope="row" id="v0-5">0.5.0</th><td>In the editor: <code>deburr lsp</code> with diagnostics, hover, completion and quick fixes; <code>--fix</code> for safe fixes, <code>--fix --unsafe</code> for the rest. Editor setup pages, starting with Helix.</td><td></td><td><span class="badge">planned</span></td></tr>
-<tr><th scope="row" id="v0-6">0.6.0</th><td>Trust in the tables: oracle checks against real tool binaries, a corpus of public dotfiles pinned by commit, a generated status page of verified versions per tool.</td><td></td><td><span class="badge">planned</span></td></tr>
-<tr><th scope="row" id="v0-7">0.7 to 0.9</th><td>Harden the formats in use: semantic rules, parser fuzzing, performance and size budgets, and mutation tests for the model and checker.</td><td>KDL and speculative tool packs</td><td><span class="badge">planned</span></td></tr>
-<tr><th scope="row" id="v1-0">1.0.0</th><td>Frozen contracts: CLI and exit statuses, the diagnostics JSON format, pack format 1.</td><td></td><td><span class="badge">planned</span></td></tr>
+<h2 id="milestones">Planned, not in this checker</h2>
+<p>These are goals, not dates or available flags. The <a href="https://github.com/deburr-dev/deburr/milestones">issue milestones</a> track current work.</p>
+<div class="table-scroll"><table>
+<thead><tr><th scope="col">Milestone</th><th scope="col">Goal</th></tr></thead><tbody>
+<tr><th scope="row">0.2</th><td>More definitions, including Herdr, tuios and yazi; version discovery and tooling for maintaining upstream-derived definitions.</td></tr>
+<tr><th scope="row">0.3</th><td>More formats, layouts and CI outputs, including SARIF. YAML, RON and argument files are not supported by this snapshot.</td></tr>
+<tr><th scope="row">0.4</th><td>Local pack files admitted by pinned SHA-256 or explicit approval. No online registry.</td></tr>
+<tr><th scope="row">0.5</th><td>Language-server integration and applying fixes. Today's diagnostic suggestions never edit a file.</td></tr>
+<tr><th scope="row">0.6–1.0</th><td>Broader upstream checks and corpus coverage, parser hardening, and eventually frozen public contracts.</td></tr>
 </tbody></table></div>
-<p>Budgets such as "a 200-file <code>~/.config</code> in under 100 ms warm" and "static binary under 10 MB" are targets to confirm by measurement, not claims.</p>
-</section>
-
-<section>
-<h2 id="open">Still open</h2>
-<ul>
-<li>Which tools used at work are first-party; the author will list them.</li>
-<li>What a pack nobody refreshes looks like (the recommendation: it is shown as stalled and its verdict weakens, with no nagging issues).</li>
-</ul>
-<p>Settled: the architecture, the Lean-first kernel, and local packs with trust are accepted RFCs; probing a tool's version is on by default interactively and off in CI.</p>
+<p>Gripsack's ability to launch a pinned program is separate from checking a layered workspace. The <a href="https://github.com/deburr-dev/deburr/blob/dd51ac39ee15a300d9fd257e0f748b33db9d3567/docs/rfcs/2026-12-05-gripsack-workspaces.md">plan-consumer RFC</a> is a draft. This source build does not read a Gripsack plan or lock, run deployment hooks, or determine which overlay wins.</p>
 </section>
