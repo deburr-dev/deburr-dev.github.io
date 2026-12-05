@@ -19,6 +19,7 @@ SRC = ROOT / "website"
 SITE = "https://deburr-dev.github.io"
 REPO = "https://github.com/deburr-dev/deburr"
 NAV = [("index.html", "Overview"), ("getting-started.html", "Getting started"),
+       ("tools.html", "Tools"), ("rules.html", "Rules"),
        ("design.html", "Design"), ("roadmap.html", "Roadmap"), ("contributing.html", "Contributing")]
 HTML_BUDGET = 40_000   # bytes per page, uncompressed
 
@@ -49,8 +50,9 @@ def layout(name, meta, body):
     title = meta["title"]
     full = title if name == "index.html" else f"{title} · deburr"
     desc = html.escape(meta["description"], quote=True)
+    current = ' aria-current="page"'
     nav = "".join(
-        f'<li><a href="{href}"{" aria-current=\"page\"" if href == name else ""}>{label}</a></li>'
+        f'<li><a href="{href}"{current if href == name else ""}>{label}</a></li>'
         for href, label in NAV)
     url = f"{SITE}/" if name == "index.html" else f"{SITE}/{name}"
     base = f'<base href="{SITE}/">\n' if name == "404.html" else ""
@@ -81,15 +83,15 @@ def layout(name, meta, body):
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap bar">
 <a class="brand" href="index.html"><img class="logo-light" src="assets/brand/deburr-icon.svg" width="28" height="28" alt=""><img class="logo-dark" src="assets/brand/deburr-icon-dark.svg" width="28" height="28" alt="">deburr</a>
-<nav class="site-nav" aria-label="Main"><ul>{nav}<li><a href="{REPO}">GitHub</a></li></ul></nav>
 <label class="theme" hidden>Theme <select id="theme-select"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<nav class="site-nav" aria-label="Main"><ul>{nav}<li><a href="{REPO}">GitHub</a></li></ul></nav>
 </div></header>
 <main id="main" class="wrap">
 {anchors(body)}
 </main>
 <footer class="site-footer"><div class="wrap">
 <ul><li><a href="{REPO}">Source on GitHub</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="roadmap.html">Roadmap</a></li></ul>
-<p class="small" style="margin-top:12px">deburr is pre-release software in its design phase. This site sets no cookies, loads nothing from other hosts and runs no analytics. The only script remembers your theme choice in this browser.</p>
+<p class="small" style="margin-top:12px">Available from source for Linux x86_64. No public binary release yet. This site sets no cookies, loads nothing from other hosts and runs no analytics. The only script remembers your theme choice in this browser.</p>
 </div></footer>
 </body>
 </html>
