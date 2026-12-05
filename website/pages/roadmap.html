@@ -4,8 +4,8 @@ description: The deburr roadmap by milestone, with owner decisions that fix the 
 <section class="page-head">
 <p class="eyebrow">Roadmap</p>
 <h1>Roadmap</h1>
-<p class="lede">Milestones are release versions, in order, with no dates. Nothing past M0 has started. This is a plan, and it will change as M0 answers its questions.</p>
-<div class="status" role="note"><span class="badge now">Pre-release · M0</span><p>Current work: the design spike. No release exists.</p></div>
+<p class="lede">Milestones are release goals, not dates. The decision kernel and TOML parser are on main; tool packs and the end-user checker are not yet available.</p>
+<div class="status" role="note"><span class="badge now">Pre-release</span><p>Current work: the first end-to-end TOML checks. No release exists.</p></div>
 </section>
 
 <section>
@@ -13,7 +13,7 @@ description: The deburr roadmap by milestone, with owner decisions that fix the 
 <ul>
 <li><strong>Linux x86_64 only.</strong> No macOS, no Windows, no other architectures planned.</li>
 <li><strong>User-level dotfiles only.</strong> The first-party tools are the author's own dotfile tools (see below); other tools can be community packs. Shell, Lua and other config written as code is out. Project-level tools (ruff, zola, mise and so on) are out.</li>
-<li><strong>First-party packs (D-0006).</strong> Helix, Starship, atuin, tuicr and strop (0.1); yazi (0.2); lazygit, gh-dash, gitui, bat, Claude Code settings and oh-my-posh (0.3); tmux later; more work tools as the author adds them (D-0007). Alacritty, jj, mise, git, ssh, zed and gh are not first-party: community packs or later.</li>
+<li><strong>First-party packs follow the owner’s tools.</strong> Helix, Starship, atuin, tuicr and strop form the first TOML release. Herdr, tuios and yazi follow. Flyline is used through Bash commands: only a standalone data config would be eligible. Zellij, Niri and KDL are not requirements through 1.0.</li>
 <li><strong>No pack registry before 1.0.</strong> Packs are embedded in the binary and change with releases. Extra local packs are trusted by a pinned sha256 or explicit user approval.</li>
 <li><strong>Lean first.</strong> Each kernel claim is proved in Lean 4 before the Rust that implements it.</li>
 </ul>
@@ -25,13 +25,13 @@ description: The deburr roadmap by milestone, with owner decisions that fix the 
 <thead><tr><th scope="col">Milestone</th><th scope="col">Goal and contents</th><th scope="col">Not in it</th><th scope="col">State</th></tr></thead>
 <tbody>
 <tr><th scope="row" id="m0">M0</th><td>Settle the questions code can settle: does one tree shape serve every format, are YAML parser positions precise enough, can the pack form express the old packs, do the kernel functions translate for proving, what does each first tool do with an unknown key. Output: a spike, draft RFCs, decision records.</td><td>A release</td><td><span class="badge now">in progress</span></td></tr>
-<tr><th scope="row" id="v0-1">0.1.0</th><td>A useful TOML linter for five tools (Helix, Starship, atuin, tuicr, strop) with exact byte spans. Text and JSON output, embedded packs, <code>check</code>, <code>explain</code>, <code>packs list</code>. First Lean claims proved.</td><td>Version ranges beyond one verified range; language server</td><td><span class="badge">planned</span></td></tr>
-<tr><th scope="row" id="v0-2">0.2.0</th><td>Adds yazi. Version-aware verdicts: per-key <code>since</code> and <code>removed</code>, version resolution (flag, <code>deburr.toml</code>, probe, unknown), the JSON Schema importer, an upstream watcher that opens pull requests only when a config surface changed.</td><td>New formats</td><td><span class="badge">planned</span></td></tr>
+<tr><th scope="row" id="v0-1">0.1.0</th><td>A useful TOML linter for five tools (Helix, Starship, atuin, tuicr, strop) with exact byte spans. The parser is on main; text and JSON output, embedded packs, <code>check</code>, <code>explain</code> and <code>packs list</code> are still planned.</td><td>Version probing; language server</td><td><span class="badge now">in progress</span></td></tr>
+<tr><th scope="row" id="v0-2">0.2.0</th><td>Herdr, tuios and yazi definitions. Version-aware verdicts, version resolution, a JSON Schema importer and an upstream watcher. Investigate whether Flyline has an eligible data config.</td><td>New formats</td><td><span class="badge">planned</span></td></tr>
 <tr><th scope="row" id="v0-3">0.3.0</th><td>More formats, for the first-party tools that need them: YAML (lazygit, gh-dash), RON (gitui) and an argument-file parser (bat). JSON and JSONC. Layouts for live files, a home directory, chezmoi and stow. Inline suppressions with reasons. SARIF and GitHub annotations, a pre-commit hook.</td><td>KDL</td><td><span class="badge">planned</span></td></tr>
 <tr><th scope="row" id="v0-4">0.4.0</th><td>Local extra packs: a compiled pack format, loading packs from disk, trust by pinned sha256 or explicit approval, a locked mode for CI.</td><td>A registry, signing keys, any network fetch of packs</td><td><span class="badge">planned</span></td></tr>
 <tr><th scope="row" id="v0-5">0.5.0</th><td>In the editor: <code>deburr lsp</code> with diagnostics, hover, completion and quick fixes; <code>--fix</code> for safe fixes, <code>--fix --unsafe</code> for the rest. Editor setup pages, starting with Helix.</td><td></td><td><span class="badge">planned</span></td></tr>
 <tr><th scope="row" id="v0-6">0.6.0</th><td>Trust in the tables: oracle checks against real tool binaries, a corpus of public dotfiles pinned by commit, a generated status page of verified versions per tool.</td><td></td><td><span class="badge">planned</span></td></tr>
-<tr><th scope="row" id="v0-7">0.7 to 0.9</th><td>Breadth and hardening: tmux (a command language, the hardest parser), KDL, semantic rules, more packs, fuzzing of every parser, performance and size budgets, mutation testing.</td><td></td><td><span class="badge">planned</span></td></tr>
+<tr><th scope="row" id="v0-7">0.7 to 0.9</th><td>Harden the formats in use: semantic rules, parser fuzzing, performance and size budgets, and mutation tests for the model and checker.</td><td>KDL and speculative tool packs</td><td><span class="badge">planned</span></td></tr>
 <tr><th scope="row" id="v1-0">1.0.0</th><td>Frozen contracts: CLI and exit statuses, the diagnostics JSON format, pack format 1.</td><td></td><td><span class="badge">planned</span></td></tr>
 </tbody></table></div>
 <p>Budgets such as "a 200-file <code>~/.config</code> in under 100 ms warm" and "static binary under 10 MB" are targets to confirm by measurement, not claims.</p>

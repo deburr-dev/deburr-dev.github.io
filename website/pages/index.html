@@ -6,7 +6,7 @@ description: deburr is a planned offline linter for user dotfiles (helix, starsh
 <h1>Take the burrs off <span class="u">your config</span>.</h1>
 <p class="lede"><strong>deburr</strong> will check the config files in your home directory (Helix, Starship, atuin, tuicr and more) against the <strong>version of each tool you actually run</strong>, and point at the exact bytes that are wrong. Offline. One static binary. Linux x86_64.</p>
 <div class="status" role="note"><span class="badge now">Pre-release · M0</span>
-<p><strong>Nothing to install yet.</strong> The design is written and the first spike is under way; there is no released program. Everything on this site describes the plan, and says so where it matters. The one example below is a mock-up.</p></div>
+<p><strong>Nothing to install yet.</strong> The TOML parser and decision kernel are on main; packs and the end-user checker are still in development. The example below is a mock-up.</p></div>
 <div class="cta"><a class="btn primary" href="design.html">Read the design</a><a class="btn" href="roadmap.html">See the roadmap</a><a class="btn" href="https://github.com/deburr-dev/deburr">Source on GitHub</a></div>
 </section>
 
@@ -32,12 +32,12 @@ description: deburr is a planned offline linter for user dotfiles (helix, starsh
 <h2 id="why">Why a config file needs a linter</h2>
 <p>A tool's config file is a program nobody checks. What happens to a mistyped key depends on the tool, and each outcome is bad in its own way:</p>
 <div class="table-scroll"><table>
-<caption>What tools do with a key they do not know. Examples are our current understanding; verifying each one is part of M0.</caption>
+<caption>Observed with one misspelled setting per tool in an isolated config. Behaviour can differ by release, command and section.</caption>
 <thead><tr><th scope="col">The tool…</th><th scope="col">Example</th><th scope="col">You experience</th></tr></thead>
 <tbody>
-<tr><th scope="row">ignores it silently</th><td>atuin</td><td>The setting never takes effect. You find out weeks later, or never.</td></tr>
-<tr><th scope="row">warns somewhere you do not look</th><td>Starship (stderr at prompt time)</td><td>A warning scrolls past once, in another terminal.</td></tr>
-<tr><th scope="row">rejects the whole file</th><td>Helix</td><td>Defaults, or no start at all, an hour after the edit and on another machine.</td></tr>
+<tr><th scope="row">warns and uses a fallback</th><td>atuin 18.25.1</td><td>A mistyped search mode falls back to fuzzy. Its explicit config check exits with an error.</td></tr>
+<tr><th scope="row">warns at prompt time</th><td>Starship 1.27.0</td><td>A mistyped success symbol produces a warning and the default glyph.</td></tr>
+<tr><th scope="row">rejects the config</th><td>Helix 25.07.1</td><td>A mistyped status-line mode prompts you to continue with defaults.</td></tr>
 </tbody></table></div>
 <p>The second axis is time. Keys are added, renamed and removed between tool versions, and a dotfiles repository gets applied to machines running different versions. So "valid" is a function of the file, the tool <em>and the tool's version</em>, not of the file alone.</p>
 </section>
@@ -77,7 +77,7 @@ description: deburr is a planned offline linter for user dotfiles (helix, starsh
 
 <section>
 <h2 id="proof">Lean first</h2>
-<p>The kernel is small on purpose: positions, version order, the verdict, severity precedence, finding order, exit status. Each claim about it is stated and proved in Lean 4 <em>before</em> the Rust that implements it is written. Parsers, pack tables, rendering and the language server are tested, not proved, and the site will keep saying so. Nothing is proved yet. <a href="design.html#kernel">The claim list</a> is the plan.</p>
+<p>The decision kernel covers positions, version ordering, verdicts, suppression, finding order, pack admission and exit status. The <a href="https://github.com/deburr-dev/deburr/blob/main/docs/spec/kernel.md">claim table</a> names the Lean proofs and the Rust functions tested against their vectors. Those proofs do not cover the TOML parser or a future end-to-end checker.</p>
 </section>
 
 <section>
@@ -88,7 +88,7 @@ description: deburr is a planned offline linter for user dotfiles (helix, starsh
 <thead><tr><th scope="col">Milestone</th><th scope="col">Goal</th><th scope="col">State</th></tr></thead>
 <tbody>
 <tr><th scope="row">M0</th><td>Settle the design questions that code can settle</td><td><span class="badge now">in progress</span></td></tr>
-<tr><th scope="row">0.1.0</th><td>TOML, four tools, exact spans</td><td><span class="badge">planned</span></td></tr>
+<tr><th scope="row">0.1.0</th><td>TOML, five tools, exact spans</td><td><span class="badge now">in progress</span></td></tr>
 <tr><th scope="row">0.2.0</th><td>Version-aware verdicts</td><td><span class="badge">planned</span></td></tr>
 <tr><th scope="row">0.3.0</th><td>YAML, RON and argument-file formats; SARIF, pre-commit</td><td><span class="badge">planned</span></td></tr>
 <tr><th scope="row">0.4.0</th><td>Local extra packs, pinned or approved</td><td><span class="badge">planned</span></td></tr>
